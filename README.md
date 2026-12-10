@@ -52,5 +52,7 @@ Scale the variables first with a method of DataScaler:
 from correlation_evaluation import DistanceCorrelation
 from data_scaler import FeatureScaling
 
-print(DistanceCorrelation().evaluate_with_scaling(X, Y, FeatureScaling.STANDARD).statistic)
+print(
+    DistanceCorrelation().evaluate_with_scaling(X, Y, FeatureScaling.STANDARD).statistic
+)
 ```
