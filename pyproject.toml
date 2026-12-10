@@ -8,7 +8,7 @@ version = "0.0.1"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Correlation, rank correlation, dependence, association, and agreement metrics behind one API, backed by SciPy and scikit-learn."
+description = "Association and agreement metrics between two variables behind one API, backed by SciPy and scikit-learn."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

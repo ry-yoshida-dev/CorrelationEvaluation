@@ -7,14 +7,29 @@ from scipy import stats
 
 from correlation_evaluation import (
     Alternative,
+    Biserial,
+    BiweightMidcorrelation,
+    Canonical,
     ConfidenceInterval,
     CorrelationResult,
     Cosine,
     LaggedPearson,
+    Matthews,
     Partial,
     Pearson,
+    PercentageBend,
+    Phi,
+    PointBiserial,
+    Polychoric,
+    Polyserial,
+    RVCoefficient,
     Semipartial,
+    Tetrachoric,
+    Winsorized,
 )
+from correlation_evaluation.computation import BivariateNormal
+
+from .two_by_two_table import CHI_SQUARE, X, Y
 
 
 def test_pearson_hand_computed_value() -> None:
@@ -224,3 +239,262 @@ def test_pearson_perfect_correlation_of_three_samples_has_a_quiet_interval() -> 
     )
     assert interval is not None
     assert (interval.low, interval.high) == (-1.0, 1.0)
+
+
+def sample_with_outlier() -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    rng: np.random.Generator = np.random.default_rng(0)
+    x: NDArray[np.float64] = rng.standard_normal(100)
+    y: NDArray[np.float64] = x + 0.5 * rng.standard_normal(100)
+    x[0], y[0] = 100.0, -100.0
+    return x, y
+
+
+@pytest.mark.parametrize(
+    "metric", [BiweightMidcorrelation(), PercentageBend(), Winsorized()]
+)
+def test_resists_an_outlier_that_flips_pearson(
+    metric: BiweightMidcorrelation | PercentageBend | Winsorized,
+) -> None:
+    x: NDArray[np.float64]
+    y: NDArray[np.float64]
+    x, y = sample_with_outlier()
+    pearson: float | None = Pearson().evaluate(x, y).statistic
+    robust: float | None = metric.evaluate(x, y).statistic
+    assert pearson is not None
+    assert robust is not None
+    assert pearson < 0
+    assert robust > 0.6
+
+
+def test_biweight_midcorrelation_equals_pearson_when_the_constant_is_large() -> None:
+    x: list[float] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.5]
+    y: list[float] = [2.0, 1.0, 4.0, 3.5, 6.0, 5.0]
+    # The weights flatten, but the deviations stay centered on the medians.
+    huge: float | None = (
+        BiweightMidcorrelation(tuning_constant=1e6).evaluate(x, y).statistic
+    )
+    assert huge == pytest.approx(Pearson().evaluate(x, y).statistic, abs=0.01)
+
+
+def test_biweight_midcorrelation_zero_median_absolute_deviation_is_undefined() -> None:
+    metric: BiweightMidcorrelation = BiweightMidcorrelation()
+    assert metric.evaluate([1, 1, 1, 1, 9], [1, 2, 3, 4, 5]).statistic is None
+
+
+def test_biweight_midcorrelation_invalid_constant_is_rejected() -> None:
+    with pytest.raises(ValueError, match="tuning_constant"):
+        _ = BiweightMidcorrelation(tuning_constant=0.0)
+
+
+def test_percentage_bend_monotone_linear_data_is_perfect() -> None:
+    result = PercentageBend().evaluate(np.arange(20.0), 2 * np.arange(20.0))
+    assert result.statistic == pytest.approx(1.0)
+    assert result.p_value == 0.0
+
+
+def test_percentage_bend_invalid_bend_is_rejected() -> None:
+    with pytest.raises(ValueError, match="bend"):
+        _ = PercentageBend(bend=0.6)
+
+
+def test_winsorized_zero_limit_equals_pearson() -> None:
+    x: list[int] = [1, 2, 3, 4, 5]
+    y: list[int] = [1, 3, 2, 5, 4]
+    result = Winsorized(limit=0.0).evaluate(x, y)
+    reference = Pearson().evaluate(x, y)
+    assert result.statistic == pytest.approx(reference.statistic)
+    assert result.p_value == pytest.approx(reference.p_value)
+
+
+def test_winsorized_hand_computed_value() -> None:
+    # One value per tail becomes its neighbor, so x becomes 2, 2, 3, 4, 4.
+    result = Winsorized(limit=0.2).evaluate([1, 2, 3, 4, 5], [5, 2, 3, 4, 1])
+    # Likewise, y becomes 4, 2, 3, 4, 2.
+    assert result.statistic == pytest.approx(
+        stats.pearsonr([2, 2, 3, 4, 4], [4, 2, 3, 4, 2]).statistic
+    )
+
+
+def test_winsorized_invalid_limit_is_rejected() -> None:
+    with pytest.raises(ValueError, match="limit"):
+        _ = Winsorized(limit=0.5)
+
+
+def test_biweight_midcorrelation_without_weights_off_the_median_is_undefined() -> None:
+    metric: BiweightMidcorrelation = BiweightMidcorrelation(tuning_constant=0.5)
+    assert metric.evaluate([1, 2, 3, 4, 5], [2, 1, 4, 3, 5]).statistic is None
+
+
+def test_r_v_coefficient_equals_squared_pearson_for_vectors() -> None:
+    x: list[int] = [1, 2, 3, 4, 5]
+    y: list[int] = [1, 3, 2, 5, 4]
+    pearson: float | None = Pearson().evaluate(x, y).statistic
+    assert pearson is not None
+    assert RVCoefficient().evaluate(x, y).statistic == pytest.approx(pearson**2)
+
+
+def test_r_v_coefficient_ignores_rotation() -> None:
+    x: NDArray[np.float64] = np.random.default_rng(0).standard_normal((30, 2))
+    rotation: NDArray[np.float64] = np.array([[0.6, -0.8], [0.8, 0.6]])
+    assert RVCoefficient().evaluate(x, x @ rotation).statistic == pytest.approx(1.0)
+
+
+def test_canonical_equals_absolute_pearson_for_vectors() -> None:
+    x: list[int] = [1, 2, 3, 4, 5]
+    y: list[int] = [5, 3, 4, 1, 2]
+    pearson: float | None = Pearson().evaluate(x, y).statistic
+    assert pearson is not None
+    assert Canonical().evaluate(x, y).statistic == pytest.approx(abs(pearson))
+
+
+def test_canonical_finds_the_shared_direction() -> None:
+    rng: np.random.Generator = np.random.default_rng(0)
+    shared: NDArray[np.float64] = rng.standard_normal(500)
+    x: NDArray[np.float64] = np.column_stack([shared, rng.standard_normal(500)])
+    y: NDArray[np.float64] = np.column_stack([rng.standard_normal(500), shared])
+    assert Canonical().evaluate(x, y).statistic == pytest.approx(1.0)
+
+
+def test_canonical_handles_duplicate_columns() -> None:
+    rng: np.random.Generator = np.random.default_rng(0)
+    x: NDArray[np.float64] = rng.standard_normal(50)
+    y: NDArray[np.float64] = x + rng.standard_normal(50)
+    expected: float | None = Canonical().evaluate(x, y).statistic
+    assert Canonical().evaluate(np.column_stack([x, x]), y).statistic == pytest.approx(
+        expected
+    )
+
+
+def test_canonical_too_many_features_is_undefined() -> None:
+    x: NDArray[np.float64] = np.random.default_rng(0).standard_normal((4, 2))
+    assert Canonical().evaluate(x, x[:, ::-1]).statistic is None
+
+
+def test_r_v_coefficient_tiny_values_keep_their_value() -> None:
+    values: NDArray[np.float64] = np.array([1.0, 2.0, 3.0]) * 1e-200
+    assert RVCoefficient().evaluate(values, values).statistic == pytest.approx(1.0)
+
+
+def test_point_biserial_equals_pearson_on_codes() -> None:
+    x: list[int] = [0, 0, 0, 1, 1, 1]
+    y: list[float] = [1.0, 2.0, 3.0, 2.5, 4.0, 5.0]
+    assert PointBiserial().evaluate(x, y).statistic == pytest.approx(
+        Pearson().evaluate(x, y).statistic
+    )
+
+
+def test_point_biserial_accepts_string_labels() -> None:
+    result = PointBiserial().evaluate(["a", "a", "b", "b"], [1.0, 2.0, 3.0, 5.0])
+    assert result.statistic is not None
+    assert result.statistic > 0
+
+
+def expand_table(counts: list[list[int]]) -> tuple[list[int], list[int]]:
+    x: list[int] = []
+    y: list[int] = []
+    for i, row in enumerate(counts):
+        for j, count in enumerate(row):
+            x.extend([i] * count)
+            y.extend([j] * count)
+    return x, y
+
+
+@pytest.mark.parametrize("correlation", [-0.9, -0.3, 0.0, 0.5, 0.95])
+def test_bivariate_normal_matches_scipy(correlation: float) -> None:
+    limits: NDArray[np.float64] = np.array([-2.0, -0.5, 0.0, 0.7, 3.0])
+    h: NDArray[np.float64]
+    k: NDArray[np.float64]
+    h, k = np.meshgrid(limits, limits, indexing="ij")
+    distribution = stats.multivariate_normal(
+        cov=[[1.0, correlation], [correlation, 1.0]]
+    )
+    expected: NDArray[np.float64] = np.asarray(distribution.cdf(np.dstack([h, k])))
+    assert BivariateNormal.cdf(h, k, correlation) == pytest.approx(expected, abs=1e-4)
+
+
+def test_tetrachoric_balanced_table_has_a_closed_form() -> None:
+    # With median splits, P(both low) = 1/4 + arcsin(r) / (2 pi).
+    x, y = expand_table([[40, 10], [10, 40]])
+    assert Tetrachoric().evaluate(x, y).statistic == pytest.approx(
+        math.sin(math.pi / 2 * 0.6), abs=1e-4
+    )
+
+
+def test_tetrachoric_independent_table_is_zero() -> None:
+    x, y = expand_table([[30, 10], [60, 20]])
+    assert Tetrachoric().evaluate(x, y).statistic == pytest.approx(0.0, abs=1e-4)
+
+
+def test_tetrachoric_empty_cell_reaches_the_boundary() -> None:
+    x, y = expand_table([[30, 0], [10, 30]])
+    statistic: float | None = Tetrachoric().evaluate(x, y).statistic
+    assert statistic is not None
+    assert statistic > 0.99
+
+
+def test_polychoric_recovers_the_latent_correlation() -> None:
+    rng: np.random.Generator = np.random.default_rng(0)
+    first: NDArray[np.float64] = rng.standard_normal(20000)
+    second: NDArray[np.float64] = 0.6 * first + math.sqrt(
+        1 - 0.6**2
+    ) * rng.standard_normal(20000)
+    x: NDArray[np.int64] = np.digitize(first, [-1.0, 0.0, 1.0])
+    y: NDArray[np.int64] = np.digitize(second, [-0.5, 0.5])
+    assert Polychoric().evaluate(x, y).statistic == pytest.approx(0.6, abs=0.02)
+
+
+def test_polychoric_reversing_levels_flips_the_sign() -> None:
+    x, y = expand_table([[20, 5, 1], [5, 20, 5], [1, 5, 20]])
+    forward: float | None = Polychoric().evaluate(x, y).statistic
+    backward: float | None = Polychoric().evaluate(x, [2 - v for v in y]).statistic
+    assert forward is not None
+    assert backward == pytest.approx(-forward, abs=1e-4)
+
+
+def test_biserial_matches_the_textbook_formula() -> None:
+    x: NDArray[np.int64] = np.array([0, 0, 0, 0, 1, 1, 1])
+    y: NDArray[np.float64] = np.array([1.0, 2.0, 2.5, 3.0, 2.8, 4.0, 5.0])
+    proportion: float = 3 / 7
+    expected: float = (
+        (y[x == 1].mean() - y[x == 0].mean())
+        / y.std()
+        * proportion
+        * (1 - proportion)
+        / float(stats.norm.pdf(stats.norm.ppf(proportion)))
+    )
+    assert Biserial().evaluate(x, y).statistic == pytest.approx(expected)
+
+
+def test_polyserial_recovers_the_latent_correlation() -> None:
+    rng: np.random.Generator = np.random.default_rng(0)
+    first: NDArray[np.float64] = rng.standard_normal(20000)
+    second: NDArray[np.float64] = 0.7 * first + math.sqrt(
+        1 - 0.7**2
+    ) * rng.standard_normal(20000)
+    x: NDArray[np.int64] = np.digitize(first, [-1.0, 0.0, 1.0])
+    assert Polyserial().evaluate(x, second).statistic == pytest.approx(0.7, abs=0.02)
+
+
+def test_phi_is_signed_and_matches_chi_square() -> None:
+    assert Phi().evaluate(X, Y).statistic == pytest.approx(math.sqrt(CHI_SQUARE / 20))
+    assert Phi().evaluate(X, [1 - v for v in Y]).statistic == pytest.approx(
+        -math.sqrt(CHI_SQUARE / 20)
+    )
+    assert Phi().evaluate(X, Y).p_value == pytest.approx(
+        float(stats.chi2.sf(CHI_SQUARE, 1))
+    )
+
+
+def test_matthews_equals_phi_for_two_classes() -> None:
+    assert Matthews().evaluate(X, Y).statistic == pytest.approx(
+        Phi().evaluate(X, Y).statistic
+    )
+
+
+def test_matthews_labels_are_matched_across_variables() -> None:
+    # y never uses "a", so separate encoding would misalign the labels.
+    result = Matthews().evaluate(["b", "c", "b", "c"], ["b", "c", "b", "c"])
+    assert result.statistic == pytest.approx(1.0)
+    partial = Matthews().evaluate(["a", "b", "c", "c"], ["b", "b", "c", "c"])
+    assert partial.statistic is not None
+    assert partial.statistic < 1

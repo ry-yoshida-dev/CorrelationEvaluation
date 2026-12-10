@@ -3,41 +3,49 @@ from .agreement import (
     Intraclass,
     LinConcordance,
 )
-from .categorical import (
+from .association import (
     AdjustedMutualInformation,
+    Biserial,
+    BiweightMidcorrelation,
+    BlomqvistBeta,
+    Canonical,
+    ChatterjeeXi,
     ContingencyCoefficient,
+    CorrelationRatio,
+    Cosine,
     CramersV,
+    DistanceCorrelation,
+    GoodmanKruskalGamma,
     GoodmanKruskalLambda,
     GoodmanKruskalTau,
-    Matthews,
-    MutualInformation,
-    NormalizedMutualInformation,
-    Phi,
-    TheilsU,
-    TschuprowT,
-)
-from .dependence import (
-    ChatterjeeXi,
-    DistanceCorrelation,
     HilbertSchmidt,
     HoeffdingD,
-    MultiscaleGraph,
-    NearestNeighborMutualInformation,
-)
-from .latent import Biserial, Polychoric, Polyserial, Tetrachoric
-from .linear import Cosine, LaggedPearson, Partial, Pearson, Semipartial
-from .mixed import CorrelationRatio, PointBiserial, RankBiserial
-from .multivariate import Canonical, RVCoefficient
-from .rank import (
-    BlomqvistBeta,
-    GoodmanKruskalGamma,
     KendallTau,
+    LaggedPearson,
+    Matthews,
+    MultiscaleGraph,
+    MutualInformation,
+    NearestNeighborMutualInformation,
+    NormalizedMutualInformation,
     NormalScores,
+    Partial,
+    Pearson,
+    PercentageBend,
+    Phi,
+    PointBiserial,
+    Polychoric,
+    Polyserial,
+    RankBiserial,
+    RVCoefficient,
+    Semipartial,
     SomersD,
     Spearman,
+    Tetrachoric,
+    TheilsU,
+    TschuprowT,
     WeightedTau,
+    Winsorized,
 )
-from .robust import BiweightMidcorrelation, PercentageBend, Winsorized
 
 __all__ = [
     "AdjustedMutualInformation",

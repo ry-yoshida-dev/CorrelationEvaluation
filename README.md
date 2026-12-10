@@ -2,19 +2,18 @@
 
 ## Overview
 
-CorrelationEvaluation (`correlation_evaluation`) is a Python package of metrics that measure the association between two variables, behind one API. Each metric is an object holding its options, with `evaluate` for one pair of variables, `evaluate_matrix` for every pair of columns, and `evaluate_with_scaling` to scale the variables first. It wraps SciPy and scikit-learn, and computes from the published formula only what they lack.
+CorrelationEvaluation (`correlation_evaluation`) is a Python package of metrics that measure the relationship between two variables, behind one API. Each metric is an object holding its options, with `evaluate` for one pair of variables, `evaluate_matrix` for every pair of columns, and `evaluate_with_scaling` to scale the variables first. It wraps SciPy and scikit-learn, and computes from the published formula only what they lack.
 
-| Group | Measures | Metrics |
-| --- | --- | --- |
-| [Linear](src/correlation_evaluation/metrics/linear/README.md) | Linear correlation of numeric variables, also lagged or adjusted for covariates | `Pearson`, `Cosine`, `LaggedPearson`, `Partial`, `Semipartial` |
-| [Robust](src/correlation_evaluation/metrics/robust/README.md) | Linear correlation that resists outliers | `BiweightMidcorrelation`, `PercentageBend`, `Winsorized` |
-| [Rank](src/correlation_evaluation/metrics/rank/README.md) | Monotonic association from ranks or orderings | `Spearman`, `KendallTau`, `WeightedTau`, `SomersD`, `GoodmanKruskalGamma`, `BlomqvistBeta`, `NormalScores` |
-| [Dependence](src/correlation_evaluation/metrics/dependence/README.md) | General dependence, including non-monotonic relationships | `ChatterjeeXi`, `HoeffdingD`, `DistanceCorrelation`, `HilbertSchmidt`, `MultiscaleGraph`, `NearestNeighborMutualInformation` |
-| [Multivariate](src/correlation_evaluation/metrics/multivariate/README.md) | Association between sets of variables | `RVCoefficient`, `Canonical` |
-| [Mixed](src/correlation_evaluation/metrics/mixed/README.md) | Association between a categorical and a numeric variable | `PointBiserial`, `RankBiserial`, `CorrelationRatio` |
-| [Latent](src/correlation_evaluation/metrics/latent/README.md) | Correlation of normal variables assumed to underlie ordinal observations | `Tetrachoric`, `Polychoric`, `Biserial`, `Polyserial` |
-| [Categorical](src/correlation_evaluation/metrics/categorical/README.md) | Association between categorical variables | `Phi`, `Matthews`, `CramersV`, `TschuprowT`, `ContingencyCoefficient`, `TheilsU`, `GoodmanKruskalLambda`, `GoodmanKruskalTau`, `MutualInformation`, `NormalizedMutualInformation`, `AdjustedMutualInformation` |
-| [Agreement](src/correlation_evaluation/metrics/agreement/README.md) | Agreement between two measurements or raters | `LinConcordance`, `CohenKappa`, `Intraclass` |
+Metrics are divided by what they measure the distance from: independence, for measures of association, or equal values, y = x, for measures of agreement. Measures of association are grouped further by how far the relationship they capture extends, each extent including the previous one. Linear ones divide by whether they correlate the observed values as they are or the underlying values they stand for: the bulk of the data past a few outliers, or the normal variables that labels were cut from.
+
+| Group | number × number | numbers × numbers | label × number | label × label |
+| --- | --- | --- | --- | --- |
+| [association](src/correlation_evaluation/metrics/association/README.md) › [linear](src/correlation_evaluation/metrics/association/linear/README.md): straight line | Observed values: `Pearson`, `Cosine`, `LaggedPearson`, `Partial`, `Semipartial`<br>Underlying values: `BiweightMidcorrelation`, `PercentageBend`, `Winsorized` | Observed values: `RVCoefficient`, `Canonical` | Observed values: `PointBiserial`<br>Underlying values: `Biserial`, `Polyserial` | Observed values: `Phi`, `Matthews`<br>Underlying values: `Tetrachoric`, `Polychoric` |
+| [association](src/correlation_evaluation/metrics/association/README.md) › [monotonic](src/correlation_evaluation/metrics/association/monotonic/README.md): monotonic curve | `Spearman`, `KendallTau`, `WeightedTau`, `SomersD`, `GoodmanKruskalGamma`, `BlomqvistBeta`, `NormalScores` | | `RankBiserial` | |
+| [association](src/correlation_evaluation/metrics/association/README.md) › [arbitrary](src/correlation_evaluation/metrics/association/arbitrary/README.md): any form | `ChatterjeeXi`, `HoeffdingD`, `NearestNeighborMutualInformation` | `DistanceCorrelation`, `HilbertSchmidt`, `MultiscaleGraph` | `CorrelationRatio` | `CramersV`, `TschuprowT`, `ContingencyCoefficient`, `MutualInformation`, `NormalizedMutualInformation`, `AdjustedMutualInformation`, `TheilsU`, `GoodmanKruskalLambda`, `GoodmanKruskalTau` |
+| [agreement](src/correlation_evaluation/metrics/agreement/README.md): equal values, y = x | `LinConcordance`, `Intraclass` | | | `CohenKappa` |
+
+`columns` accepts one or more numeric columns, so those metrics also apply to two numbers. `label` covers binary, ordinal, and nominal labels; the README of each group names the kind each metric takes.
 
 ## Installation
 

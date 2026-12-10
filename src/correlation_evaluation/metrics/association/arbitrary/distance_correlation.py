@@ -1,0 +1,63 @@
+import math
+from dataclasses import dataclass
+from typing import ClassVar, override
+
+from ....computation import PairwiseDistance
+from ....metric import CorrelationMetric
+from ....parameter_validator import ParameterValidator
+from ....result import CorrelationResult
+from ....types import FloatArray
+from ....variable_kind import VariableKind
+
+
+@dataclass(frozen=True)
+class DistanceCorrelation(CorrelationMetric):
+    """
+    Distance correlation, zero only under independence for finite-moment variables.
+
+    Takes O(n^2) time and memory.
+
+    Attributes
+    ----------
+    is_squared : bool
+        Whether to return the squared distance correlation, which is the same scale
+        for both estimators.
+    is_bias_corrected : bool
+        Whether to use the unbiased estimator of the squared distance correlation,
+        which is near 0 under independence even for few samples. It can be negative,
+        so it has no root and requires `is_squared`.
+    """
+
+    is_squared: bool = False
+    is_bias_corrected: bool = False
+
+    x_kind: ClassVar[VariableKind] = VariableKind.MULTIVARIATE
+    y_kind: ClassVar[VariableKind] = VariableKind.MULTIVARIATE
+    min_samples: ClassVar[int] = 4
+
+    def __post_init__(self) -> None:
+        ParameterValidator.require_booleans(
+            is_squared=self.is_squared, is_bias_corrected=self.is_bias_corrected
+        )
+        if self.is_bias_corrected and not self.is_squared:
+            raise ValueError("is_bias_corrected requires is_squared")
+
+    @override
+    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+        distances_x: FloatArray = PairwiseDistance.euclidean(x)
+        distances_y: FloatArray = PairwiseDistance.euclidean(y)
+        if self.is_bias_corrected:
+            centered_x: FloatArray = PairwiseDistance.u_center(distances_x)
+            centered_y: FloatArray = PairwiseDistance.u_center(distances_y)
+        else:
+            centered_x = PairwiseDistance.double_center(distances_x)
+            centered_y = PairwiseDistance.double_center(distances_y)
+        denominator: float = math.sqrt(
+            float((centered_x**2).sum()) * float((centered_y**2).sum())
+        )
+        if denominator == 0:
+            return CorrelationResult(statistic=None)
+        squared: float = float((centered_x * centered_y).sum()) / denominator
+        return CorrelationResult(
+            statistic=squared if self.is_squared else math.sqrt(max(squared, 0))
+        )

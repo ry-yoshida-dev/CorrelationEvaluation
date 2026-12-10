@@ -2,18 +2,11 @@
 
 ## Overview
 
-Concrete metrics. Each is a frozen dataclass of its options, grouped by what it measures and which data it takes.
+Concrete metrics, each a frozen dataclass of its options, divided by what they measure the distance from: independence, for measures of association, or equal values, for measures of agreement. Perfect agreement implies association, but the two measure distances from different references.
 
 ## Components
 
 | Component | Description |
 |-----------|-------------|
-| [linear/](./linear/README.md) | Linear correlation of numeric variables, also lagged or adjusted for covariates. |
-| [robust/](./robust/README.md) | Linear correlation that resists outliers. |
-| [rank/](./rank/README.md) | Monotonic association from ranks or orderings. |
-| [dependence/](./dependence/README.md) | General dependence, including non-monotonic relationships. |
-| [multivariate/](./multivariate/README.md) | Association between sets of variables. |
-| [mixed/](./mixed/README.md) | Association between a categorical and a numeric variable. |
-| [latent/](./latent/README.md) | Correlation of normal variables assumed to underlie ordinal observations. |
-| [categorical/](./categorical/README.md) | Association between categorical variables. |
-| [agreement/](./agreement/README.md) | Agreement between two measurements or raters. |
+| [association/](./association/README.md) | Measures of association, the distance from independence. |
+| [agreement/](./agreement/README.md) | Measures of agreement, the distance from equal values, y = x. |

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Metrics of association between two variables behind one API: the `CorrelationMetric` base class, the concrete metrics, and the values, options, and computations they share.
+Metrics of the relationship between two variables behind one API: the `CorrelationMetric` base class, the concrete metrics, and the values, options, and computations they share.
 
 ## Components
 
