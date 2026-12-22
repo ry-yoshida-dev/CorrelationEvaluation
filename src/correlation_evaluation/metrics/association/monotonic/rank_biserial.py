@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import ClassVar, override
 
+from array_type import BoolArray, Float64Array
 from scipy import stats
 
 from ....hypothesis_outcome import HypothesisOutcome
@@ -8,7 +9,6 @@ from ....metric import CorrelationMetric
 from ....options import Alternative
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import BoolArray, FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -35,10 +35,10 @@ class RankBiserial(CorrelationMetric):
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         is_upper: BoolArray = x > 0
-        upper: FloatArray = y[is_upper]
-        lower: FloatArray = y[~is_upper]
+        upper: Float64Array = y[is_upper]
+        lower: Float64Array = y[~is_upper]
         outcome: HypothesisOutcome = stats.mannwhitneyu(
             upper, lower, alternative=self.alternative.option_name
         )

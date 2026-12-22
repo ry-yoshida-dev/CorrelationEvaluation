@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 
 
 @dataclass(frozen=True)
@@ -37,11 +37,11 @@ class ChatterjeeXi(CorrelationMetric):
         ParameterValidator.require_seeds(random_state=self.random_state)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         # SciPy keeps tied x in the given order. Shuffling from a canonical order,
         # not the given one, makes a seeded result independent of the sample order.
-        canonical: IntArray = np.lexsort((y, x))
-        order: IntArray = canonical[
+        canonical: Int64Array = np.lexsort((y, x))
+        order: Int64Array = canonical[
             np.random.default_rng(self.random_state).permutation(x.size)
         ]
         return CorrelationResult.from_test_outcome(

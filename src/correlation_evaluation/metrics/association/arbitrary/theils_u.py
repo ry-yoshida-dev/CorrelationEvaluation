@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 from sklearn.metrics import mutual_info_score
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -24,9 +24,9 @@ class TheilsU(CorrelationMetric):
     is_symmetric: ClassVar[bool] = False
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        codes_x: IntArray = x.astype(np.int64)
-        codes_y: IntArray = y.astype(np.int64)
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        codes_x: Int64Array = x.astype(np.int64)
+        codes_y: Int64Array = y.astype(np.int64)
         return CorrelationResult(
             statistic=float(mutual_info_score(codes_x, codes_y))
             / float(stats.entropy(np.bincount(codes_y)))

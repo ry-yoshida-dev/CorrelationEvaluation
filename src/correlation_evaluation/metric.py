@@ -5,13 +5,14 @@ from itertools import combinations
 from typing import ClassVar, Self
 
 import numpy as np
+from array_type import Float64Array
 from data_scaler import ScalingKind
 from numpy.typing import ArrayLike, NDArray
 
 from .matrix import CorrelationMatrix
 from .result import CorrelationResult
 from .scaling_restriction import ScalingRestriction
-from .types import FloatArray, ScalingMethod
+from .types import ScalingMethod
 from .variable_kind import VariableKind
 
 
@@ -109,12 +110,12 @@ class CorrelationMetric(ABC):
             If a variable is empty, misaligned, not finite, or has an
             unsupported shape or number of levels.
         """
-        encoded_x: FloatArray
-        encoded_y: FloatArray
+        encoded_x: Float64Array
+        encoded_y: Float64Array
         encoded_x, encoded_y = self._encode_pair(x, y)
         return self._evaluate_encoded(encoded_x, encoded_y)
 
-    def _evaluate_encoded(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _evaluate_encoded(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         if x.shape[0] != y.shape[0]:
             raise ValueError(
                 f"x and y must have the same length, got {x.shape[0]} and {y.shape[0]}"
@@ -217,7 +218,7 @@ class CorrelationMetric(ABC):
         columns: NDArray[np.generic] = np.asarray(X)
         if columns.ndim != 2:
             raise ValueError(f"X must be 2-D, got shape {columns.shape}")
-        encoded: list[FloatArray] = [
+        encoded: list[Float64Array] = [
             self.x_kind.encode(columns[:, index], f"column {index}")
             for index in range(np.size(columns, axis=1))
         ]
@@ -228,12 +229,12 @@ class CorrelationMetric(ABC):
         return self._evaluate_columns(columns, encoded)
 
     def _evaluate_columns(
-        self, columns: NDArray[np.generic], encoded: list[FloatArray]
+        self, columns: NDArray[np.generic], encoded: list[Float64Array]
     ) -> CorrelationMatrix:
         # Metrics with a batch computation override this.
         num_columns: int = len(encoded)
-        statistics: FloatArray = np.full((num_columns, num_columns), np.nan)
-        p_values: FloatArray = np.full((num_columns, num_columns), np.nan)
+        statistics: Float64Array = np.full((num_columns, num_columns), np.nan)
+        p_values: Float64Array = np.full((num_columns, num_columns), np.nan)
         pairs: list[tuple[int, int]] = (
             [(i, i) for i in range(num_columns)]
             + list(combinations(range(num_columns), 2))
@@ -257,15 +258,15 @@ class CorrelationMetric(ABC):
         return CorrelationMatrix(statistics=statistics, p_values=p_values)
 
     @abstractmethod
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         """
         Compute the metric on validated data.
 
         Parameters
         ----------
-        x : FloatArray
+        x : Float64Array
             The encoded first variable.
-        y : FloatArray
+        y : Float64Array
             The encoded second variable, aligned with x.
 
         Returns
@@ -274,7 +275,9 @@ class CorrelationMetric(ABC):
             The outcome.
         """
 
-    def _encode_pair(self, x: ArrayLike, y: ArrayLike) -> tuple[FloatArray, FloatArray]:
+    def _encode_pair(
+        self, x: ArrayLike, y: ArrayLike
+    ) -> tuple[Float64Array, Float64Array]:
         if not self.is_label_set_shared:
             return self.x_kind.encode(x, "x"), self.y_kind.encode(y, "y")
         x_labels: NDArray[np.generic] = np.asarray(x)
@@ -289,14 +292,14 @@ class CorrelationMetric(ABC):
             raise TypeError(
                 f"x and y must contain labels of one type, got {x_labels.dtype} and {y_labels.dtype}"
             )
-        codes: FloatArray = self.x_kind.encode(
+        codes: Float64Array = self.x_kind.encode(
             np.concatenate([x_labels, y_labels]), "x and y"
         )
         return codes[: x_labels.shape[0]], codes[x_labels.shape[0] :]
 
     def _with_safe_magnitude(
-        self, x: FloatArray, y: FloatArray
-    ) -> tuple[FloatArray, FloatArray]:
+        self, x: Float64Array, y: Float64Array
+    ) -> tuple[Float64Array, Float64Array]:
         # Scaling by powers of two is exact. Metrics that compare x and y on one scale
         # need one factor, and the others are free to use separate ones.
         largest_x: float = self._largest_magnitude(x)
@@ -315,8 +318,8 @@ class CorrelationMetric(ABC):
         return np.ldexp(x, -exponent_x), np.ldexp(y, -exponent_y)
 
     @staticmethod
-    def _largest_magnitude(values: FloatArray) -> float:
-        magnitudes: FloatArray = np.abs(values)
+    def _largest_magnitude(values: Float64Array) -> float:
+        magnitudes: Float64Array = np.abs(values)
         return float(np.max(magnitudes))
 
     @classmethod
@@ -350,8 +353,8 @@ class CorrelationMetric(ABC):
     ) -> ArrayLike:
         if not kind.is_numeric:
             return values
-        encoded: FloatArray = kind.encode(values, name)
-        samples: FloatArray = encoded.reshape(len(encoded), -1)
+        encoded: Float64Array = kind.encode(values, name)
+        samples: Float64Array = encoded.reshape(len(encoded), -1)
         if scaling.kind is ScalingKind.SAMPLE_WISE and np.size(samples, axis=1) == 1:
             raise ValueError(
                 f"{name} has one feature, so {scaling.kind.name} scaling would leave only the sign of each value"
@@ -360,6 +363,6 @@ class CorrelationMetric(ABC):
         return scaled.reshape(encoded.shape)
 
     @staticmethod
-    def _is_constant(values: FloatArray) -> bool:
-        spreads: FloatArray = np.ptp(values, axis=0)
+    def _is_constant(values: Float64Array) -> bool:
+        spreads: Float64Array = np.ptp(values, axis=0)
         return float(np.max(spreads)) == 0

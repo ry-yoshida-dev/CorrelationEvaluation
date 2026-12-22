@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from sklearn.metrics import normalized_mutual_info_score
 
 from ....metric import CorrelationMetric
 from ....options import EntropyAverage
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -32,7 +32,7 @@ class NormalizedMutualInformation(CorrelationMetric):
         ParameterValidator.require_members(EntropyAverage, average=self.average)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult(
             statistic=float(
                 normalized_mutual_info_score(

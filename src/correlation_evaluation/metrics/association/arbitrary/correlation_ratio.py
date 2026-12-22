@@ -4,11 +4,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -25,16 +25,16 @@ class CorrelationRatio(CorrelationMetric):
     x_kind: ClassVar[VariableKind] = VariableKind.CATEGORICAL
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        codes: IntArray = x.astype(np.int64)
-        group_sizes: IntArray = np.bincount(codes)
-        group_means: FloatArray = np.bincount(codes, weights=y) / group_sizes
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        codes: Int64Array = x.astype(np.int64)
+        group_sizes: Int64Array = np.bincount(codes)
+        group_means: Float64Array = np.bincount(codes, weights=y) / group_sizes
         total: float = float(((y - y.mean()) ** 2).sum())
         if total == 0:
             return CorrelationResult(statistic=None)
         within: float = float(((y - group_means[codes]) ** 2).sum())
         # Rounding of equal values within groups is not within-group variation.
-        magnitudes: FloatArray = np.abs(y)
+        magnitudes: Float64Array = np.abs(y)
         rounding: float = 8 * sys.float_info.epsilon * float(np.max(magnitudes))
         if within <= y.size * rounding * rounding:
             within = 0.0

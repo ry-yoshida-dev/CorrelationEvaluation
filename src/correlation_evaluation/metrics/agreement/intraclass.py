@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 
 from ...metric import CorrelationMetric
 from ...options import IntraclassForm
 from ...parameter_validator import ParameterValidator
 from ...result import CorrelationResult
 from ...scaling_restriction import ScalingRestriction
-from ...types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -34,8 +34,8 @@ class Intraclass(CorrelationMetric):
         ParameterValidator.require_members(IntraclassForm, form=self.form)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        ratings: FloatArray = np.column_stack([x, y])
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        ratings: Float64Array = np.column_stack([x, y])
         num_subjects: int = x.size
         grand_mean: float = float(ratings.mean())
         subject_sum: float = float(2 * ((ratings.mean(axis=1) - grand_mean) ** 2).sum())

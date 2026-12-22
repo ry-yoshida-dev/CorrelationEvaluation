@@ -3,12 +3,12 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -30,10 +30,10 @@ class Winsorized(CorrelationMetric):
             raise ValueError("limit must be in [0, 0.5)")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         num_replaced: int = math.floor(self.limit * x.size)
-        winsorized_x: FloatArray = self._winsorize(x, num_replaced)
-        winsorized_y: FloatArray = self._winsorize(y, num_replaced)
+        winsorized_x: Float64Array = self._winsorize(x, num_replaced)
+        winsorized_y: Float64Array = self._winsorize(y, num_replaced)
         if np.ptp(winsorized_x) == 0 or np.ptp(winsorized_y) == 0:
             return CorrelationResult(statistic=None)
         statistic: float = float(stats.pearsonr(winsorized_x, winsorized_y).statistic)
@@ -44,8 +44,8 @@ class Winsorized(CorrelationMetric):
         )
 
     @staticmethod
-    def _winsorize(values: FloatArray, num_replaced: int) -> FloatArray:
-        ordered: FloatArray = np.sort(values)
+    def _winsorize(values: Float64Array, num_replaced: int) -> Float64Array:
+        ordered: Float64Array = np.sort(values)
         return np.clip(
             values, np.take(ordered, num_replaced), np.take(ordered, -num_replaced - 1)
         )

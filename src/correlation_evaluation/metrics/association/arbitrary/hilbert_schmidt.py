@@ -3,12 +3,12 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 
 from ....computation import PairwiseDistance
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -39,17 +39,17 @@ class HilbertSchmidt(CorrelationMetric):
 
     @override
     def _with_safe_magnitude(
-        self, x: FloatArray, y: FloatArray
-    ) -> tuple[FloatArray, FloatArray]:
+        self, x: Float64Array, y: Float64Array
+    ) -> tuple[Float64Array, Float64Array]:
         # A fixed bandwidth is in the units of the data, unlike the median distance.
         return (
             (x, y) if self.bandwidth is not None else super()._with_safe_magnitude(x, y)
         )
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        kernel_x: FloatArray = self._centered_kernel(x)
-        kernel_y: FloatArray = self._centered_kernel(y)
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        kernel_x: Float64Array = self._centered_kernel(x)
+        kernel_y: Float64Array = self._centered_kernel(y)
         denominator: float = math.sqrt(
             float((kernel_x**2).sum()) * float((kernel_y**2).sum())
         )
@@ -59,8 +59,8 @@ class HilbertSchmidt(CorrelationMetric):
             statistic=float((kernel_x * kernel_y).sum()) / denominator
         )
 
-    def _centered_kernel(self, values: FloatArray) -> FloatArray:
-        distances: FloatArray = PairwiseDistance.euclidean(values)
+    def _centered_kernel(self, values: Float64Array) -> Float64Array:
+        distances: Float64Array = PairwiseDistance.euclidean(values)
         bandwidth: float = (
             float(np.median(distances[distances > 0]))
             if self.bandwidth is None

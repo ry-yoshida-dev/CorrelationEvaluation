@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .types import FloatArray
+from array_type import Float64Array
 
 
 @dataclass(frozen=True, eq=False)
@@ -12,13 +12,13 @@ class CorrelationMatrix:
 
     Attributes
     ----------
-    statistics : FloatArray
+    statistics : Float64Array
         The metric values with shape (n_columns, n_columns); NaN when undefined.
         Entry (i, j) evaluates column i as x and column j as y, which matters
         for asymmetric metrics.
-    p_values : FloatArray
+    p_values : Float64Array
         The p-values with the same shape; NaN when unavailable.
     """
 
-    statistics: FloatArray
-    p_values: FloatArray
+    statistics: Float64Array
+    p_values: Float64Array

@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from array_type import Float64Array, Int64Array
 from scipy import stats
-
-from .types import FloatArray, IntArray
 
 
 @dataclass(frozen=True, eq=False)
@@ -16,22 +15,22 @@ class ContingencyTable:
 
     Attributes
     ----------
-    counts : IntArray
+    counts : Int64Array
         The counts with shape (n_x_levels, n_y_levels).
     """
 
-    counts: IntArray
+    counts: Int64Array
 
     @classmethod
-    def from_codes(cls, x: FloatArray, y: FloatArray) -> ContingencyTable:
+    def from_codes(cls, x: Float64Array, y: Float64Array) -> ContingencyTable:
         """
         Count the joint occurrences of two encoded variables.
 
         Parameters
         ----------
-        x : FloatArray
+        x : Float64Array
             The encoded row variable.
-        y : FloatArray
+        y : Float64Array
             The encoded column variable.
 
         Returns

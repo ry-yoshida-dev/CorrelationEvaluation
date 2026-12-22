@@ -3,11 +3,11 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,7 @@ class GoodmanKruskalGamma(CorrelationMetric):
     """
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         tau_b: float = float(stats.kendalltau(x, y, method="asymptotic").statistic)
         total_pairs: float = self._count_tied_pairs(np.array([x.size]))
         tied_x: float = self._count_tied_pairs(np.unique(x, return_counts=True)[1])
@@ -35,5 +35,5 @@ class GoodmanKruskalGamma(CorrelationMetric):
         return CorrelationResult(statistic=concordance / untied_pairs)
 
     @staticmethod
-    def _count_tied_pairs(group_sizes: IntArray) -> float:
+    def _count_tied_pairs(group_sizes: Int64Array) -> float:
         return float((group_sizes * (group_sizes - 1)).sum() / 2)

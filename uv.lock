@@ -7,8 +7,16 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-10-28T21:58:51.833532Z"
+exclude-newer = "2026-12-15T02:41:39.794156Z"
 exclude-newer-span = "P7D"
+
+[[package]]
+name = "array-type"
+version = "0.1.0"
+source = { git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4#9000dfb88da405c2bff976895afdfff6a76096b4" }
+dependencies = [
+    { name = "numpy" },
+]
 
 [[package]]
 name = "ast-serialize"
@@ -109,6 +117,7 @@ name = "correlation-evaluation"
 version = "0.0.1"
 source = { editable = "." }
 dependencies = [
+    { name = "array-type" },
     { name = "data-scaler" },
     { name = "numpy" },
     { name = "scikit-learn" },
@@ -126,6 +135,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
     { name = "data-scaler", git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "scikit-learn", specifier = ">=1.8" },

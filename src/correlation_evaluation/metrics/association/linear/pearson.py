@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import NDArray
 from scipy import stats
 
@@ -13,7 +14,6 @@ from ....options import Alternative
 from ....parameter_validator import ParameterValidator
 from ....pearson_outcome import PearsonOutcome
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class Pearson(CorrelationMetric):
             raise ValueError("confidence_level must be in (0, 1)")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         outcome: PearsonOutcome = stats.pearsonr(
             x, y, alternative=self.alternative.option_name
         )
@@ -60,12 +60,14 @@ class Pearson(CorrelationMetric):
 
     @override
     def _evaluate_columns(
-        self, columns: NDArray[np.generic], encoded: list[FloatArray]
+        self, columns: NDArray[np.generic], encoded: list[Float64Array]
     ) -> CorrelationMatrix:
         num_samples: int = np.size(columns, axis=0)
         if num_samples < self.min_samples:
             return super()._evaluate_columns(columns, encoded)
-        statistics: FloatArray = ColumnCorrelation.statistics(np.column_stack(encoded))
+        statistics: Float64Array = ColumnCorrelation.statistics(
+            np.column_stack(encoded)
+        )
         return CorrelationMatrix(
             statistics=statistics,
             p_values=ColumnCorrelation.p_values(

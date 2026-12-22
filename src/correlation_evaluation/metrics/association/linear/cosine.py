@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from data_scaler import ScalingKind
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....scaling_restriction import ScalingRestriction
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class Cosine(CorrelationMetric):
     )
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         denominator: float = float(np.linalg.norm(x) * np.linalg.norm(y))
         if denominator == 0:
             return CorrelationResult(statistic=None)

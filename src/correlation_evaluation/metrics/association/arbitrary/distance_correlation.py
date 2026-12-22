@@ -2,11 +2,12 @@ import math
 from dataclasses import dataclass
 from typing import ClassVar, override
 
+from array_type import Float64Array
+
 from ....computation import PairwiseDistance
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -43,12 +44,12 @@ class DistanceCorrelation(CorrelationMetric):
             raise ValueError("is_bias_corrected requires is_squared")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        distances_x: FloatArray = PairwiseDistance.euclidean(x)
-        distances_y: FloatArray = PairwiseDistance.euclidean(y)
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        distances_x: Float64Array = PairwiseDistance.euclidean(x)
+        distances_y: Float64Array = PairwiseDistance.euclidean(y)
         if self.is_bias_corrected:
-            centered_x: FloatArray = PairwiseDistance.u_center(distances_x)
-            centered_y: FloatArray = PairwiseDistance.u_center(distances_y)
+            centered_x: Float64Array = PairwiseDistance.u_center(distances_x)
+            centered_y: Float64Array = PairwiseDistance.u_center(distances_y)
         else:
             centered_x = PairwiseDistance.double_center(distances_x)
             centered_y = PairwiseDistance.double_center(distances_y)

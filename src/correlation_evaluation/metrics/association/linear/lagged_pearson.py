@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....options import Alternative
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -34,12 +34,12 @@ class LaggedPearson(CorrelationMetric):
         ParameterValidator.require_integers(lag=self.lag)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         overlap: int = x.size - abs(self.lag)
         if overlap < self.min_samples:
             return CorrelationResult(statistic=None)
-        leading: FloatArray = x[:overlap] if self.lag >= 0 else x[-overlap:]
-        following: FloatArray = y[-overlap:] if self.lag >= 0 else y[:overlap]
+        leading: Float64Array = x[:overlap] if self.lag >= 0 else x[-overlap:]
+        following: Float64Array = y[-overlap:] if self.lag >= 0 else y[:overlap]
         if np.ptp(leading) == 0 or np.ptp(following) == 0:
             return CorrelationResult(statistic=None)
         return CorrelationResult.from_test_outcome(

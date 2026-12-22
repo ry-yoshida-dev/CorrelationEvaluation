@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 from typing import ClassVar, override
 
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -40,7 +40,7 @@ class MultiscaleGraph(CorrelationMetric):
             raise ValueError("num_permutations must be greater than 0")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult.from_test_outcome(
             stats.multiscale_graphcorr(
                 x, y, reps=self.num_permutations, random_state=self.random_state

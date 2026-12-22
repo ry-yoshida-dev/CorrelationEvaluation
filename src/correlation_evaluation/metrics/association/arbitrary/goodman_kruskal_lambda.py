@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from typing import ClassVar, override
 
+from array_type import Float64Array, Int64Array
+
 from ....contingency_table import ContingencyTable
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -23,8 +24,8 @@ class GoodmanKruskalLambda(CorrelationMetric):
     is_symmetric: ClassVar[bool] = False
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        counts: IntArray = ContingencyTable.from_codes(x, y).counts
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        counts: Int64Array = ContingencyTable.from_codes(x, y).counts
         most_frequent: int = int(counts.sum(axis=0).max())
         return CorrelationResult(
             statistic=(int(counts.max(axis=1).sum()) - most_frequent)

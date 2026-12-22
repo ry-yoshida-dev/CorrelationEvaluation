@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 from typing import override
 
-from .....types import FloatArray
+from array_type import Float64Array
+
 from ..covariate_adjusted import CovariateAdjusted
 
 
@@ -12,5 +13,5 @@ class Partial(CovariateAdjusted):
     """
 
     @override
-    def _adjust_x(self, x: FloatArray, residual_x: FloatArray) -> FloatArray:
+    def _adjust_x(self, x: Float64Array, residual_x: Float64Array) -> Float64Array:
         return residual_x

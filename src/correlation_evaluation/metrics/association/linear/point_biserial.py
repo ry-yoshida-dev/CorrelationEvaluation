@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -21,7 +21,7 @@ class PointBiserial(CorrelationMetric):
     x_kind: ClassVar[VariableKind] = VariableKind.BINARY
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult.from_test_outcome(
             stats.pointbiserialr(x.astype(np.int64), y)
         )

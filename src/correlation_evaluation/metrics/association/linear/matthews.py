@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from sklearn.metrics import matthews_corrcoef
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -23,7 +23,7 @@ class Matthews(CorrelationMetric):
     is_label_set_shared: ClassVar[bool] = True
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult(
             statistic=float(matthews_corrcoef(x.astype(np.int64), y.astype(np.int64)))
         )

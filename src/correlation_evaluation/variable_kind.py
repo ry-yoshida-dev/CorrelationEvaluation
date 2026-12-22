@@ -1,10 +1,9 @@
 from enum import Enum
 
 import numpy as np
+from array_type import Float64Array
 from data_scaler import ScalingKind
 from numpy.typing import ArrayLike, NDArray
-
-from .types import FloatArray
 
 
 class VariableKind(Enum):
@@ -67,7 +66,7 @@ class VariableKind(Enum):
             ):
                 return frozenset(ScalingKind)
 
-    def encode(self, values: ArrayLike, name: str) -> FloatArray:
+    def encode(self, values: ArrayLike, name: str) -> Float64Array:
         """
         Validate a variable and convert it to floats.
 
@@ -83,7 +82,7 @@ class VariableKind(Enum):
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The encoded variable; two-dimensional for MULTIVARIATE.
 
         Raises
@@ -101,7 +100,7 @@ class VariableKind(Enum):
             case VariableKind.NUMERIC:
                 return self._encode_numbers(array, name, max_ndim=1)
             case VariableKind.MULTIVARIATE:
-                encoded: FloatArray = self._encode_numbers(array, name, max_ndim=2)
+                encoded: Float64Array = self._encode_numbers(array, name, max_ndim=2)
                 return encoded.reshape(len(encoded), -1)
             case VariableKind.BINARY:
                 return self._encode_labels(array, name, max_levels=2)
@@ -111,14 +110,14 @@ class VariableKind(Enum):
     @staticmethod
     def _encode_numbers(
         array: NDArray[np.generic], name: str, max_ndim: int
-    ) -> FloatArray:
+    ) -> Float64Array:
         if not np.issubdtype(array.dtype, np.integer) and not np.issubdtype(
             array.dtype, np.floating
         ):
             raise TypeError(f"{name} must contain numbers, got {array.dtype}")
         if not 1 <= array.ndim <= max_ndim:
             raise ValueError(f"{name} has unsupported shape {array.shape}")
-        numbers: FloatArray = array.astype(np.float64)
+        numbers: Float64Array = array.astype(np.float64)
         if not np.isfinite(numbers).all():
             raise ValueError(f"{name} must be finite")
         return numbers
@@ -126,7 +125,7 @@ class VariableKind(Enum):
     @staticmethod
     def _encode_labels(
         array: NDArray[np.generic], name: str, max_levels: int | None
-    ) -> FloatArray:
+    ) -> Float64Array:
         if array.dtype == np.object_:
             # Mixed types would stringify missing values into labels like "nan".
             labels: list[object] = list(array)

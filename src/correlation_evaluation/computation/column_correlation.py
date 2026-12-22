@@ -1,8 +1,8 @@
 import numpy as np
+from array_type import BoolArray, Float64Array
 from scipy import stats
 
 from ..options import Alternative
-from ..types import BoolArray, FloatArray
 
 
 class ColumnCorrelation:
@@ -11,43 +11,43 @@ class ColumnCorrelation:
     """
 
     @staticmethod
-    def statistics(columns: FloatArray) -> FloatArray:
+    def statistics(columns: Float64Array) -> Float64Array:
         """
         Compute the correlation of every pair of columns.
 
         Parameters
         ----------
-        columns : FloatArray
+        columns : Float64Array
             The variables with shape (n_samples, n_columns).
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The correlations with shape (n_columns, n_columns); NaN for constant
             columns.
         """
         # Scaling by powers of two is exact, and keeps extreme values from overflowing.
         exponents = np.frexp(np.max(np.abs(columns), axis=0))[1]
-        scaled: FloatArray = np.ldexp(columns, -exponents)
-        centered: FloatArray = scaled - scaled.mean(axis=0)
-        norms: FloatArray = np.linalg.norm(centered, axis=0)
+        scaled: Float64Array = np.ldexp(columns, -exponents)
+        centered: Float64Array = scaled - scaled.mean(axis=0)
+        norms: Float64Array = np.linalg.norm(centered, axis=0)
         is_varying: BoolArray = np.ptp(scaled, axis=0) > 0
-        normalized: FloatArray = centered / np.where(is_varying, norms, 1.0)
-        correlations: FloatArray = np.clip(normalized.T @ normalized, -1.0, 1.0)
+        normalized: Float64Array = centered / np.where(is_varying, norms, 1.0)
+        correlations: Float64Array = np.clip(normalized.T @ normalized, -1.0, 1.0)
         correlations[~is_varying, :] = np.nan
         correlations[:, ~is_varying] = np.nan
         return correlations
 
     @staticmethod
     def p_values(
-        correlations: FloatArray, num_samples: int, alternative: Alternative
-    ) -> FloatArray:
+        correlations: Float64Array, num_samples: int, alternative: Alternative
+    ) -> Float64Array:
         """
         Test correlations against the exact null distribution for normal data.
 
         Parameters
         ----------
-        correlations : FloatArray
+        correlations : Float64Array
             The correlations.
         num_samples : int
             The number of samples behind them, at least 3.
@@ -56,7 +56,7 @@ class ColumnCorrelation:
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The p-values; NaN where the correlation is NaN.
         """
         shape: float = num_samples / 2 - 1

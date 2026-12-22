@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 from sklearn.metrics import cohen_kappa_score
 
 from ...metric import CorrelationMetric
 from ...options import KappaWeighting
 from ...parameter_validator import ParameterValidator
 from ...result import CorrelationResult
-from ...types import FloatArray
 from ...variable_kind import VariableKind
 
 
@@ -36,7 +36,7 @@ class CohenKappa(CorrelationMetric):
         ParameterValidator.require_members(KappaWeighting, weighting=self.weighting)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         if np.ptp(np.concatenate([x, y])) == 0:
             return CorrelationResult(statistic=None)
         return CorrelationResult(

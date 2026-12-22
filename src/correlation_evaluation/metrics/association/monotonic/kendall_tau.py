@@ -1,13 +1,13 @@
 from dataclasses import dataclass
 from typing import override
 
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....options import Alternative, KendallVariant
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,7 @@ class KendallTau(CorrelationMetric):
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult.from_test_outcome(
             stats.kendalltau(
                 x,

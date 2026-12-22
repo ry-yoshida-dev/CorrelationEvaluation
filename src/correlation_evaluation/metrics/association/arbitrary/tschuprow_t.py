@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 from typing import ClassVar, override
 
+from array_type import Float64Array
 from scipy import stats
 
 from ....contingency_table import ContingencyTable
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray
 from ....variable_kind import VariableKind
 
 
@@ -20,7 +20,7 @@ class TschuprowT(CorrelationMetric):
     y_kind: ClassVar[VariableKind] = VariableKind.CATEGORICAL
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         table: ContingencyTable = ContingencyTable.from_codes(x, y)
         return CorrelationResult(
             statistic=float(

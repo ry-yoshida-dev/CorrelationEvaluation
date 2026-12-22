@@ -2,13 +2,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import optimize, stats
 
 from ....computation import BivariateNormal
 from ....contingency_table import ContingencyTable
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -32,17 +32,17 @@ class Polychoric(CorrelationMetric):
     _MIN_PROBABILITY: ClassVar[float] = 1e-300
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        counts: IntArray = ContingencyTable.from_codes(x, y).counts
-        thresholds_x: FloatArray = self._thresholds(counts.sum(axis=1))
-        thresholds_y: FloatArray = self._thresholds(counts.sum(axis=0))
-        grid_x: FloatArray
-        grid_y: FloatArray
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        counts: Int64Array = ContingencyTable.from_codes(x, y).counts
+        thresholds_x: Float64Array = self._thresholds(counts.sum(axis=1))
+        thresholds_y: Float64Array = self._thresholds(counts.sum(axis=0))
+        grid_x: Float64Array
+        grid_y: Float64Array
         grid_x, grid_y = np.meshgrid(thresholds_x, thresholds_y, indexing="ij")
 
         def negative_log_likelihood(correlation: float) -> float:
-            cumulative: FloatArray = BivariateNormal.cdf(grid_x, grid_y, correlation)
-            cells: FloatArray = np.diff(np.diff(cumulative, axis=0), axis=1)
+            cumulative: Float64Array = BivariateNormal.cdf(grid_x, grid_y, correlation)
+            cells: Float64Array = np.diff(np.diff(cumulative, axis=0), axis=1)
             return -float(
                 (counts * np.log(np.clip(cells, self._MIN_PROBABILITY, None))).sum()
             )
@@ -58,9 +58,9 @@ class Polychoric(CorrelationMetric):
             )
         )
 
-    def _thresholds(self, marginal_counts: IntArray) -> FloatArray:
-        cumulative: FloatArray = np.cumsum(marginal_counts) / marginal_counts.sum()
-        inner: FloatArray = stats.norm.ppf(cumulative[:-1])
+    def _thresholds(self, marginal_counts: Int64Array) -> Float64Array:
+        cumulative: Float64Array = np.cumsum(marginal_counts) / marginal_counts.sum()
+        inner: Float64Array = stats.norm.ppf(cumulative[:-1])
         return np.concatenate(
             [[-self._THRESHOLD_LIMIT], inner, [self._THRESHOLD_LIMIT]]
         )

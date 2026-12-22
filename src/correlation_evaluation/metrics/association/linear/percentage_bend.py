@@ -3,11 +3,11 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import BoolArray, Float64Array
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import BoolArray, FloatArray
 
 
 @dataclass(frozen=True)
@@ -29,9 +29,9 @@ class PercentageBend(CorrelationMetric):
             raise ValueError("bend must be in (0, 0.5]")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        bent_x: FloatArray | None = self._bend(x)
-        bent_y: FloatArray | None = self._bend(y)
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        bent_x: Float64Array | None = self._bend(x)
+        bent_y: Float64Array | None = self._bend(y)
         if bent_x is None or bent_y is None:
             return CorrelationResult(statistic=None)
         denominator: float = math.sqrt(float(bent_x @ bent_x) * float(bent_y @ bent_y))
@@ -42,14 +42,14 @@ class PercentageBend(CorrelationMetric):
             statistic, num_samples=x.size, degrees_of_freedom=x.size - 2
         )
 
-    def _bend(self, values: FloatArray) -> FloatArray | None:
+    def _bend(self, values: Float64Array) -> Float64Array | None:
         median: float = float(np.median(values))
-        absolute_deviations: FloatArray = np.sort(np.abs(values - median))
+        absolute_deviations: Float64Array = np.sort(np.abs(values - median))
         bend_index: int = math.floor((1 - self.bend) * values.size + 0.5) - 1
         scale: float = float(np.take(absolute_deviations, bend_index))
         if scale == 0:
             return None
-        standardized: FloatArray = (values - median) / scale
+        standardized: Float64Array = (values - median) / scale
         is_low: BoolArray = standardized < -1
         is_high: BoolArray = standardized > 1
         num_low: int = int(is_low.sum())

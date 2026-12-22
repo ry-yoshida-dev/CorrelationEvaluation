@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import Float64Array
 from numpy.typing import NDArray
 from scipy import stats
 
@@ -11,7 +12,6 @@ from ....metric import CorrelationMetric
 from ....options import Alternative
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -31,19 +31,19 @@ class Spearman(CorrelationMetric):
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult.from_test_outcome(
             stats.spearmanr(x, y, alternative=self.alternative.option_name)
         )
 
     @override
     def _evaluate_columns(
-        self, columns: NDArray[np.generic], encoded: list[FloatArray]
+        self, columns: NDArray[np.generic], encoded: list[Float64Array]
     ) -> CorrelationMatrix:
         num_samples: int = np.size(columns, axis=0)
         if num_samples < self.min_samples:
             return super()._evaluate_columns(columns, encoded)
-        statistics: FloatArray = ColumnCorrelation.statistics(
+        statistics: Float64Array = ColumnCorrelation.statistics(
             stats.rankdata(np.column_stack(encoded), axis=0)
         )
         return CorrelationMatrix(

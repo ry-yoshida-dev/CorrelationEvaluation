@@ -3,13 +3,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....options import Alternative
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 
 
 @dataclass(frozen=True)
@@ -37,13 +37,13 @@ class SomersD(CorrelationMetric):
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         n: int = x.size
-        x_counts: IntArray
-        codes_x: IntArray
+        x_counts: Int64Array
+        codes_x: Int64Array
         _, codes_x, x_counts = np.unique(x, return_inverse=True, return_counts=True)
-        codes_y: IntArray = np.unique(y, return_inverse=True)[1]
-        scores: IntArray = self._concordance_scores(codes_x, codes_y)
+        codes_y: Int64Array = np.unique(y, return_inverse=True)[1]
+        scores: Int64Array = self._concordance_scores(codes_x, codes_y)
         # Python integers keep these exact, so a zero variance is exactly zero.
         total: int = int(scores.sum())
         scaled_variance: int = n * int((scores**2).sum()) - total**2
@@ -57,10 +57,12 @@ class SomersD(CorrelationMetric):
         )
         return CorrelationResult(statistic=statistic, p_value=self._p_value(z_score))
 
-    def _concordance_scores(self, codes_x: IntArray, codes_y: IntArray) -> IntArray:
+    def _concordance_scores(
+        self, codes_x: Int64Array, codes_y: Int64Array
+    ) -> Int64Array:
         # Each sample's concordant minus discordant partners, a chunk at a time to
         # bound the memory of what would otherwise be an n by n comparison.
-        scores: IntArray = np.zeros(codes_x.size, dtype=np.int64)
+        scores: Int64Array = np.zeros(codes_x.size, dtype=np.int64)
         for start in range(0, codes_x.size, self._CHUNK_SIZE):
             stop: int = start + self._CHUNK_SIZE
             scores[start:stop] = (

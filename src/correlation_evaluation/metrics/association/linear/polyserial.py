@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -25,9 +25,9 @@ class Polyserial(CorrelationMetric):
     is_unit_bounded: ClassVar[bool] = False
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
-        counts: IntArray = np.bincount(x.astype(np.int64))
-        thresholds: FloatArray = stats.norm.ppf(np.cumsum(counts)[:-1] / x.size)
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
+        counts: Int64Array = np.bincount(x.astype(np.int64))
+        thresholds: Float64Array = stats.norm.ppf(np.cumsum(counts)[:-1] / x.size)
         return CorrelationResult(
             statistic=float(stats.pearsonr(x, y).statistic)
             * float(x.std())

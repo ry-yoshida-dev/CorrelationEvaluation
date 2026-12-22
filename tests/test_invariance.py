@@ -2,16 +2,15 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
+from array_type import Float64Array
 from numpy.typing import NDArray
 
 import correlation_evaluation as ce
 from correlation_evaluation import CorrelationMetric, CorrelationResult, VariableKind
 from correlation_evaluation.computation import ColumnSpace
 
-type FloatMatrix = NDArray[np.float64]
-
 NUM_SAMPLES: int = 60
-COVARIATES: FloatMatrix = np.random.default_rng(7).standard_normal(NUM_SAMPLES)
+COVARIATES: Float64Array = np.random.default_rng(7).standard_normal(NUM_SAMPLES)
 
 # The likelihood of latent metrics is maximized only to this accuracy.
 SYMMETRY_TOLERANCE: float = 1e-6
@@ -61,7 +60,7 @@ METRICS: list[CorrelationMetric] = [
     ce.AdjustedMutualInformation(),
     ce.CohenKappa(),
 ]
-COVARIATE_TRANSFORMS: list[Callable[[FloatMatrix], FloatMatrix]] = [
+COVARIATE_TRANSFORMS: list[Callable[[Float64Array], Float64Array]] = [
     lambda z: 100.0 * z + 1.7e9,
     lambda z: z + 1e6,
     lambda z: 1e9 * z,
@@ -74,7 +73,7 @@ def metric_name(metric: CorrelationMetric) -> str:
     return type(metric).__name__
 
 
-def sample(kind: VariableKind, seed: int) -> FloatMatrix:
+def sample(kind: VariableKind, seed: int) -> Float64Array:
     rng: np.random.Generator = np.random.default_rng(seed)
     match kind:
         case VariableKind.NUMERIC | VariableKind.MULTIVARIATE:
@@ -85,9 +84,9 @@ def sample(kind: VariableKind, seed: int) -> FloatMatrix:
             return rng.integers(0, 4, NUM_SAMPLES).astype(np.float64)
 
 
-def correlated_pair(metric: CorrelationMetric) -> tuple[FloatMatrix, FloatMatrix]:
-    x: FloatMatrix = sample(metric.x_kind, 1)
-    y: FloatMatrix = sample(metric.y_kind, 2)
+def correlated_pair(metric: CorrelationMetric) -> tuple[Float64Array, Float64Array]:
+    x: Float64Array = sample(metric.x_kind, 1)
+    y: Float64Array = sample(metric.y_kind, 2)
     if metric.y_kind.is_numeric:
         y = y + x
     return x, y
@@ -106,8 +105,8 @@ def statistic_of(result: CorrelationResult) -> float:
 def test_symmetric_metric_ignores_the_order_of_the_variables(
     metric: CorrelationMetric,
 ) -> None:
-    x: FloatMatrix
-    y: FloatMatrix
+    x: Float64Array
+    y: Float64Array
     x, y = correlated_pair(metric)
     assert statistic_of(metric.evaluate(x, y)) == pytest.approx(
         statistic_of(metric.evaluate(y, x)), abs=SYMMETRY_TOLERANCE
@@ -124,8 +123,8 @@ def test_symmetric_metric_ignores_the_order_of_the_variables(
     ids=metric_name,
 )
 def test_metric_ignores_the_order_of_the_samples(metric: CorrelationMetric) -> None:
-    x: FloatMatrix
-    y: FloatMatrix
+    x: Float64Array
+    y: Float64Array
     x, y = correlated_pair(metric)
     order: NDArray[np.int64] = np.random.default_rng(3).permutation(NUM_SAMPLES)
     assert statistic_of(metric.evaluate(x, y)) == pytest.approx(
@@ -145,8 +144,8 @@ def test_metric_ignores_the_order_of_the_samples(metric: CorrelationMetric) -> N
     ids=metric_name,
 )
 def test_metric_ignores_affine_changes_of_units(metric: CorrelationMetric) -> None:
-    x: FloatMatrix
-    y: FloatMatrix
+    x: Float64Array
+    y: Float64Array
     x, y = correlated_pair(metric)
     assert statistic_of(metric.evaluate(x, y)) == pytest.approx(
         statistic_of(metric.evaluate(3.0 * x + 10.0, 0.5 * y - 4.0)), abs=1e-6
@@ -157,12 +156,12 @@ def test_metric_ignores_affine_changes_of_units(metric: CorrelationMetric) -> No
 @pytest.mark.parametrize("metric_type", [ce.Partial, ce.Semipartial])
 def test_covariate_adjusted_ignores_the_units_of_covariates(
     metric_type: type[ce.Partial] | type[ce.Semipartial],
-    transform: Callable[[FloatMatrix], FloatMatrix],
+    transform: Callable[[Float64Array], Float64Array],
 ) -> None:
     rng: np.random.Generator = np.random.default_rng(0)
-    z: FloatMatrix = rng.standard_normal(200)
-    x: FloatMatrix = z + 0.3 * rng.standard_normal(200)
-    y: FloatMatrix = z + 0.3 * rng.standard_normal(200)
+    z: Float64Array = rng.standard_normal(200)
+    x: Float64Array = z + 0.3 * rng.standard_normal(200)
+    y: Float64Array = z + 0.3 * rng.standard_normal(200)
     expected: CorrelationResult = metric_type(z).evaluate(x, y)
     actual: CorrelationResult = metric_type(transform(z)).evaluate(x, y)
     assert actual.statistic == pytest.approx(expected.statistic, abs=1e-6)
@@ -171,9 +170,9 @@ def test_covariate_adjusted_ignores_the_units_of_covariates(
 
 def test_covariate_adjusted_ignores_the_relative_units_of_covariates() -> None:
     rng: np.random.Generator = np.random.default_rng(0)
-    z: FloatMatrix = rng.standard_normal((200, 2))
-    x: FloatMatrix = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
-    y: FloatMatrix = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
+    z: Float64Array = rng.standard_normal((200, 2))
+    x: Float64Array = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
+    y: Float64Array = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
     assert ce.Partial(z * [1e-9, 1e9]).evaluate(x, y).statistic == pytest.approx(
         ce.Partial(z).evaluate(x, y).statistic, abs=1e-9
     )
@@ -181,10 +180,10 @@ def test_covariate_adjusted_ignores_the_relative_units_of_covariates() -> None:
 
 def test_covariate_adjusted_removes_a_timestamp_covariate() -> None:
     rng: np.random.Generator = np.random.default_rng(0)
-    timestamps: FloatMatrix = 1.7e9 + 60.0 * np.arange(200.0)
-    trend: FloatMatrix = (timestamps - timestamps.mean()) / timestamps.std()
-    x: FloatMatrix = trend + rng.standard_normal(200)
-    y: FloatMatrix = trend + rng.standard_normal(200)
+    timestamps: Float64Array = 1.7e9 + 60.0 * np.arange(200.0)
+    trend: Float64Array = (timestamps - timestamps.mean()) / timestamps.std()
+    x: Float64Array = trend + rng.standard_normal(200)
+    y: Float64Array = trend + rng.standard_normal(200)
     assert ce.Partial(timestamps).evaluate(x, y).statistic == pytest.approx(
         ce.Partial(trend).evaluate(x, y).statistic, abs=1e-6
     )
@@ -193,27 +192,27 @@ def test_covariate_adjusted_removes_a_timestamp_covariate() -> None:
 @pytest.mark.parametrize("scale", [1e-16, 1e-9, 1e9])
 def test_canonical_ignores_the_units_of_each_feature(scale: float) -> None:
     rng: np.random.Generator = np.random.default_rng(0)
-    x: FloatMatrix = rng.standard_normal((200, 2))
-    y: FloatMatrix = x[:, [1]] + 0.5 * rng.standard_normal((200, 1))
+    x: Float64Array = rng.standard_normal((200, 2))
+    y: Float64Array = x[:, [1]] + 0.5 * rng.standard_normal((200, 1))
     assert ce.Canonical().evaluate(x * [1.0, scale], y).statistic == pytest.approx(
         ce.Canonical().evaluate(x, y).statistic, abs=1e-9
     )
 
 
 def test_canonical_of_rounding_noise_alone_is_undefined() -> None:
-    x: FloatMatrix = np.array([1.0, 1.0 + 2.0**-52, 1.0, 1.0, 1.0, 1.0])
-    y: FloatMatrix = np.arange(6.0)
+    x: Float64Array = np.array([1.0, 1.0 + 2.0**-52, 1.0, 1.0, 1.0, 1.0])
+    y: Float64Array = np.arange(6.0)
     assert ce.Canonical().evaluate(x, y).statistic is None
 
 
 def test_column_space_counts_collinear_and_constant_columns_once() -> None:
-    z: FloatMatrix = np.random.default_rng(0).standard_normal(50)
-    values: FloatMatrix = np.column_stack([z, 2.0 * z + 1.0, np.full(50, 3.0)])
+    z: Float64Array = np.random.default_rng(0).standard_normal(50)
+    values: Float64Array = np.column_stack([z, 2.0 * z + 1.0, np.full(50, 3.0)])
     assert np.size(ColumnSpace.orthonormal_basis(values), axis=1) == 1
 
 
 def test_column_space_of_constant_columns_is_empty() -> None:
-    values: FloatMatrix = np.full((5, 2), 0.1)
+    values: Float64Array = np.full((5, 2), 0.1)
     assert np.size(ColumnSpace.orthonormal_basis(values), axis=1) == 0
 
 
@@ -250,11 +249,11 @@ def test_bias_corrected_cramers_v_undefined_has_no_p_value() -> None:
 def test_metric_gives_the_same_value_for_extreme_magnitudes(
     metric: CorrelationMetric, factor: float
 ) -> None:
-    x: FloatMatrix
-    y: FloatMatrix
+    x: Float64Array
+    y: Float64Array
     x, y = correlated_pair(metric)
-    scaled_x: FloatMatrix = x * factor if metric.x_kind.is_numeric else x
-    scaled_y: FloatMatrix = y * factor if metric.y_kind.is_numeric else y
+    scaled_x: Float64Array = x * factor if metric.x_kind.is_numeric else x
+    scaled_y: Float64Array = y * factor if metric.y_kind.is_numeric else y
     assert statistic_of(metric.evaluate(scaled_x, scaled_y)) == pytest.approx(
         statistic_of(metric.evaluate(x, y)), abs=1e-6
     )
@@ -270,13 +269,13 @@ def test_cosine_of_one_extreme_variable_keeps_its_value() -> None:
 
 
 def test_lin_concordance_keeps_extreme_differences_between_variables() -> None:
-    x: FloatMatrix = np.array([1.0, 2.0, 3.0, 4.0]) * 1e200
+    x: Float64Array = np.array([1.0, 2.0, 3.0, 4.0]) * 1e200
     statistic: float | None = ce.LinConcordance().evaluate(x, x / 1e200).statistic
     assert statistic == pytest.approx(0.0, abs=1e-9)
 
 
 def test_hilbert_schmidt_fixed_bandwidth_keeps_its_units() -> None:
-    x: FloatMatrix = np.array([0.0, 1.0, 2.0, 3.0, 4.0]) * 1e200
+    x: Float64Array = np.array([0.0, 1.0, 2.0, 3.0, 4.0]) * 1e200
     result: CorrelationResult = ce.HilbertSchmidt(bandwidth=1.0).evaluate(x, x)
     assert result.statistic == pytest.approx(1.0)
 
@@ -288,8 +287,8 @@ def test_nearest_neighbor_mutual_information_tied_data_ignores_any_order(
     x: NDArray[np.int64],
 ) -> None:
     rng: np.random.Generator = np.random.default_rng(0)
-    tied_x: FloatMatrix = np.tile(x, 20).astype(np.float64)
-    tied_y: FloatMatrix = rng.integers(0, 3, tied_x.size).astype(np.float64)
+    tied_x: Float64Array = np.tile(x, 20).astype(np.float64)
+    tied_y: Float64Array = rng.integers(0, 3, tied_x.size).astype(np.float64)
     metric: ce.NearestNeighborMutualInformation = ce.NearestNeighborMutualInformation()
     order: NDArray[np.int64] = rng.permutation(tied_x.size)
     expected: float = statistic_of(metric.evaluate(tied_x, tied_y))
@@ -308,7 +307,7 @@ def test_batch_matrix_matches_pairwise_evaluation(
     num_samples: int,
 ) -> None:
     rng: np.random.Generator = np.random.default_rng(num_samples)
-    columns: FloatMatrix = rng.standard_normal((num_samples, 5))
+    columns: Float64Array = rng.standard_normal((num_samples, 5))
     columns[:, 1] = rng.integers(0, 2, num_samples) + columns[:, 0] * 0
     columns[:, 2] = 3.0
     columns[:, 3] = 2.0**700 * columns[:, 3]
@@ -336,7 +335,7 @@ def test_batch_matrix_with_too_few_samples_is_undefined() -> None:
 
 
 def test_matrix_error_names_the_column() -> None:
-    columns: FloatMatrix = np.array([[1.0, 2.0], [3.0, np.nan], [5.0, 6.0]])
+    columns: Float64Array = np.array([[1.0, 2.0], [3.0, np.nan], [5.0, 6.0]])
     with pytest.raises(ValueError, match="column 1 must be finite"):
         _ = ce.Pearson().evaluate_matrix(columns)
 
@@ -346,11 +345,11 @@ def test_matrix_of_no_columns_is_empty() -> None:
 
 
 def test_covariate_matrix_decomposes_covariates_once_per_metric() -> None:
-    covariates: FloatMatrix = np.random.default_rng(0).standard_normal(30)
+    covariates: Float64Array = np.random.default_rng(0).standard_normal(30)
     metric: ce.Partial = ce.Partial(covariates)
-    columns: FloatMatrix = np.random.default_rng(1).standard_normal((30, 3))
+    columns: Float64Array = np.random.default_rng(1).standard_normal((30, 3))
     _ = metric.evaluate_matrix(columns)
-    basis: FloatMatrix = metric._covariate_basis  # pyright: ignore[reportPrivateUsage]
+    basis: Float64Array = metric._covariate_basis  # pyright: ignore[reportPrivateUsage]
     _ = metric.evaluate(columns[:, 0], columns[:, 1])
     assert metric._covariate_basis is basis  # pyright: ignore[reportPrivateUsage]
 

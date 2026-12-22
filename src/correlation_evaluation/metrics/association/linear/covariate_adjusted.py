@@ -4,13 +4,14 @@ from functools import cached_property
 from typing import Self, override
 
 import numpy as np
+from array_type import Float64Array
 from scipy import stats
 
 from ....computation import ColumnSpace
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray, ScalingMethod
+from ....types import ScalingMethod
 from ....variable_kind import VariableKind
 
 
@@ -27,13 +28,13 @@ class CovariateAdjusted(CorrelationMetric, ABC):
 
     Attributes
     ----------
-    covariates : FloatArray
+    covariates : Float64Array
         The covariates with shape (n_samples,) or (n_samples, n_covariates).
     is_rank_based : bool
         Whether to rank all variables first, for a Spearman-type correlation.
     """
 
-    covariates: FloatArray = field(repr=False)
+    covariates: Float64Array = field(repr=False)
     is_rank_based: bool = False
 
     def __post_init__(self) -> None:
@@ -64,18 +65,18 @@ class CovariateAdjusted(CorrelationMetric, ABC):
         )
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         if self.is_rank_based:
             x = stats.rankdata(x)
             y = stats.rankdata(y)
-        basis: FloatArray = self._covariate_basis
+        basis: Float64Array = self._covariate_basis
         num_covariates: int = np.size(basis, axis=1)
         degrees_of_freedom: int = x.size - num_covariates - 2
         if degrees_of_freedom <= 0:
             return CorrelationResult(statistic=None)
-        residual_x: FloatArray = self._residualize(x, basis)
-        residual_y: FloatArray = self._residualize(y, basis)
-        adjusted_x: FloatArray = self._adjust_x(x, residual_x)
+        residual_x: Float64Array = self._residualize(x, basis)
+        residual_y: Float64Array = self._residualize(y, basis)
+        adjusted_x: Float64Array = self._adjust_x(x, residual_x)
         if self._is_negligible(adjusted_x, x) or self._is_negligible(residual_y, y):
             return CorrelationResult(statistic=None)
         statistic: float = float(stats.pearsonr(adjusted_x, residual_y).statistic)
@@ -89,7 +90,7 @@ class CovariateAdjusted(CorrelationMetric, ABC):
         )
 
     @cached_property
-    def _covariate_basis(self) -> FloatArray:
+    def _covariate_basis(self) -> Float64Array:
         # Decomposed once, because a matrix evaluates many pairs with these covariates.
         return ColumnSpace.orthonormal_basis(
             stats.rankdata(self.covariates, axis=0)
@@ -98,30 +99,30 @@ class CovariateAdjusted(CorrelationMetric, ABC):
         )
 
     @abstractmethod
-    def _adjust_x(self, x: FloatArray, residual_x: FloatArray) -> FloatArray:
+    def _adjust_x(self, x: Float64Array, residual_x: Float64Array) -> Float64Array:
         """
         Choose the x that this metric correlates with the adjusted y.
 
         Parameters
         ----------
-        x : FloatArray
+        x : Float64Array
             The first variable.
-        residual_x : FloatArray
+        residual_x : Float64Array
             The first variable with the covariates removed.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The x to correlate.
         """
 
     @staticmethod
-    def _residualize(values: FloatArray, basis: FloatArray) -> FloatArray:
-        centered: FloatArray = values - values.mean()
+    def _residualize(values: Float64Array, basis: Float64Array) -> Float64Array:
+        centered: Float64Array = values - values.mean()
         return centered - basis @ (basis.T @ centered)
 
     @staticmethod
-    def _is_negligible(residuals: FloatArray, values: FloatArray) -> bool:
+    def _is_negligible(residuals: Float64Array, values: Float64Array) -> bool:
         # Residuals of a fully explained variable are rounding noise, not signal.
         return bool(
             np.linalg.norm(residuals) <= 1e-10 * np.linalg.norm(values - values.mean())

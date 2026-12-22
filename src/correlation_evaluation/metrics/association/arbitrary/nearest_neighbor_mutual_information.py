@@ -3,12 +3,12 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from sklearn.feature_selection import mutual_info_regression
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 
 
 @dataclass(frozen=True)
@@ -47,13 +47,13 @@ class NearestNeighborMutualInformation(CorrelationMetric):
             raise ValueError("num_neighbors must be greater than 0")
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         if x.size <= self.num_neighbors:
             return CorrelationResult(statistic=None)
-        first: FloatArray
-        second: FloatArray
+        first: Float64Array
+        second: Float64Array
         first, second = self._canonical_pair(x, y)
-        per_feature: FloatArray = mutual_info_regression(
+        per_feature: Float64Array = mutual_info_regression(
             first.reshape(-1, 1),
             second,
             n_neighbors=self.num_neighbors,
@@ -67,13 +67,15 @@ class NearestNeighborMutualInformation(CorrelationMetric):
         )
 
     @staticmethod
-    def _canonical_pair(x: FloatArray, y: FloatArray) -> tuple[FloatArray, FloatArray]:
+    def _canonical_pair(
+        x: Float64Array, y: Float64Array
+    ) -> tuple[Float64Array, Float64Array]:
         # The noise follows the position of a value, so a fixed arrangement of the
         # samples and variables keeps the noise from depending on the given order.
-        forward: FloatArray = np.column_stack([x, y])[np.lexsort((y, x))]
-        backward: FloatArray = np.column_stack([y, x])[np.lexsort((x, y))]
-        differences: IntArray = np.flatnonzero(np.not_equal(forward, backward))
-        chosen: FloatArray = forward
+        forward: Float64Array = np.column_stack([x, y])[np.lexsort((y, x))]
+        backward: Float64Array = np.column_stack([y, x])[np.lexsort((x, y))]
+        differences: Int64Array = np.flatnonzero(np.not_equal(forward, backward))
+        chosen: Float64Array = forward
         if differences.size > 0:
             index: int = int(np.take(differences, 0))
             if float(np.take(backward, index)) < float(np.take(forward, index)):

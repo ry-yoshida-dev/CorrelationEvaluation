@@ -1,7 +1,6 @@
 import numpy as np
+from array_type import Float64Array
 from scipy.spatial.distance import pdist, squareform
-
-from ..types import FloatArray
 
 
 class PairwiseDistance:
@@ -10,35 +9,35 @@ class PairwiseDistance:
     """
 
     @staticmethod
-    def euclidean(values: FloatArray) -> FloatArray:
+    def euclidean(values: Float64Array) -> Float64Array:
         """
         Compute the Euclidean distance between all pairs of samples.
 
         Parameters
         ----------
-        values : FloatArray
+        values : Float64Array
             The samples with shape (n_samples, n_features).
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The distances with shape (n_samples, n_samples).
         """
         return squareform(pdist(values, metric="euclidean"))
 
     @staticmethod
-    def double_center(matrix: FloatArray) -> FloatArray:
+    def double_center(matrix: Float64Array) -> Float64Array:
         """
         Subtract row and column means, and add back the grand mean.
 
         Parameters
         ----------
-        matrix : FloatArray
+        matrix : Float64Array
             The square matrix.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The centered matrix.
         """
         return (
@@ -49,22 +48,22 @@ class PairwiseDistance:
         )
 
     @staticmethod
-    def u_center(matrix: FloatArray) -> FloatArray:
+    def u_center(matrix: Float64Array) -> Float64Array:
         """
         Center a matrix for unbiased estimation, with a zero diagonal.
 
         Parameters
         ----------
-        matrix : FloatArray
+        matrix : Float64Array
             The square matrix with shape (n, n), where n is at least 4.
 
         Returns
         -------
-        FloatArray
+        Float64Array
             The U-centered matrix.
         """
         n: int = np.size(matrix, axis=0)
-        centered: FloatArray = (
+        centered: Float64Array = (
             matrix
             - matrix.sum(axis=0, keepdims=True) / (n - 2)
             - matrix.sum(axis=1, keepdims=True) / (n - 2)

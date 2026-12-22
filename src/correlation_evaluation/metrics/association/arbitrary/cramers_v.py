@@ -3,13 +3,13 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array, Int64Array
 from scipy import stats
 
 from ....contingency_table import ContingencyTable
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray, IntArray
 from ....variable_kind import VariableKind
 
 
@@ -34,7 +34,7 @@ class CramersV(CorrelationMetric):
         ParameterValidator.require_booleans(is_bias_corrected=self.is_bias_corrected)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         table: ContingencyTable = ContingencyTable.from_codes(x, y)
         statistic: float | None = (
             self._bias_corrected(table.counts)
@@ -46,7 +46,7 @@ class CramersV(CorrelationMetric):
         )
 
     @staticmethod
-    def _bias_corrected(counts: IntArray) -> float | None:
+    def _bias_corrected(counts: Int64Array) -> float | None:
         n: int = int(counts.sum())
         rows: int = np.size(counts, axis=0)
         columns: int = np.size(counts, axis=1)

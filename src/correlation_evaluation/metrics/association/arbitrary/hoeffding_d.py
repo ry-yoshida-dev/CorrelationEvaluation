@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import BoolArray, Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....types import BoolArray, FloatArray
 
 
 @dataclass(frozen=True)
@@ -22,16 +22,16 @@ class HoeffdingD(CorrelationMetric):
     is_unit_bounded: ClassVar[bool] = False
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         n: int = x.size
-        rank_x: FloatArray = stats.rankdata(x)
-        rank_y: FloatArray = stats.rankdata(y)
+        rank_x: Float64Array = stats.rankdata(x)
+        rank_y: Float64Array = stats.rankdata(y)
         is_x_lower: BoolArray = x < x[:, np.newaxis]
         is_y_lower: BoolArray = y < y[:, np.newaxis]
         is_x_tied: BoolArray = ~(is_x_lower | is_x_lower.T)
         is_y_tied: BoolArray = ~(is_y_lower | is_y_lower.T)
         # Bivariate rank: ties count fractionally, and a sample is tied with itself.
-        bivariate_rank: FloatArray = (
+        bivariate_rank: Float64Array = (
             1
             + (is_x_lower & is_y_lower).sum(axis=1)
             + 0.25 * ((is_x_tied & is_y_tied).sum(axis=1) - 1)

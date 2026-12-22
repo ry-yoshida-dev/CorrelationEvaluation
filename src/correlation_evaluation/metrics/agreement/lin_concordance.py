@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
+from array_type import Float64Array
 
 from ...metric import CorrelationMetric
 from ...result import CorrelationResult
 from ...scaling_restriction import ScalingRestriction
-from ...types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -21,7 +21,7 @@ class LinConcordance(CorrelationMetric):
     )
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         covariance: float = float(((x - x.mean()) * (y - y.mean())).mean())
         mean_difference: float = float(x.mean() - y.mean())
         # Unlike the power operator, multiplying floats overflows to infinity.

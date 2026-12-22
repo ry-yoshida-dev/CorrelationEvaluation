@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 from typing import override
 
+from array_type import Float64Array
 from scipy import stats
 
 from ....metric import CorrelationMetric
 from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import FloatArray
 
 
 @dataclass(frozen=True)
@@ -29,7 +29,7 @@ class WeightedTau(CorrelationMetric):
         ParameterValidator.require_booleans(is_additive=self.is_additive)
 
     @override
-    def _compute(self, x: FloatArray, y: FloatArray) -> CorrelationResult:
+    def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
         return CorrelationResult(
             statistic=float(
                 stats.weightedtau(x, y, additive=self.is_additive).statistic
