@@ -154,7 +154,7 @@ dev = [
 [[package]]
 name = "data-scaler"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=auto-refactoring#b799a413e56300101f5a08927316d503301e2c77" }
+source = { git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=auto-refactoring#95e6d8c1c1c203624b25822e80088fe488dc71f1" }
 dependencies = [
     { name = "array-type" },
     { name = "numpy" },
