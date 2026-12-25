@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@main",
-    "data-scaler @ git+https://github.com/ry-yoshida-dev/DataScaler.git@main",
+    "data-scaler @ git+https://github.com/ry-yoshida-dev/DataScaler.git@auto-refactoring",
     "numpy>=2.2",
     "scikit-learn>=1.8",
     "scipy>=1.15",
