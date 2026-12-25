@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-15T02:41:39.794156Z"
+exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
 [[package]]
@@ -135,8 +135,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=9000dfb88da405c2bff976895afdfff6a76096b4" },
-    { name = "data-scaler", git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741" },
+    { name = "array-type", git = "https://github.com/ry-yoshida-dev/ArrayType.git?rev=main" },
+    { name = "data-scaler", git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=main" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "scikit-learn", specifier = ">=1.8" },
     { name = "scipy", specifier = ">=1.15" },
@@ -154,8 +154,9 @@ dev = [
 [[package]]
 name = "data-scaler"
 version = "0.0.1"
-source = { git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=13edc913fa2ea4da434455b62cf448c9af66a741#13edc913fa2ea4da434455b62cf448c9af66a741" }
+source = { git = "https://github.com/ry-yoshida-dev/DataScaler.git?rev=main#7b771f11616c39a4d5620ad77827856f22e81c45" }
 dependencies = [
+    { name = "array-type" },
     { name = "numpy" },
     { name = "scikit-learn" },
 ]
