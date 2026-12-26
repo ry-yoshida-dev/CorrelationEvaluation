@@ -7,10 +7,10 @@ import numpy as np
 from array_type import Float64Array
 from sklearn.metrics import mutual_info_score
 
-from ....method import CorrelationMethod
-from ....metric import CorrelationMetric
-from ....result import CorrelationResult
-from ....variable_kind import VariableKind
+from .....method import CorrelationMethod
+from .....metric import CorrelationMetric
+from .....result import CorrelationResult
+from .....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)

@@ -8,9 +8,9 @@ from array_type import Float64Array
 
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import ParameterValidator
 from ....result import CorrelationResult
 from ....scaling import ScalingRestriction
+from ....validation import ParameterValidator
 from .form import IntraclassForm
 
 

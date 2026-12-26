@@ -1,5 +1,6 @@
 """Metrics of the relationship between two variables behind one API."""
 
+from .alternative import Alternative
 from .computation import ContingencyTable
 from .confidence_interval import ConfidenceInterval
 from .matrix import CorrelationMatrix
@@ -19,6 +20,7 @@ from .metrics import (
     Cosine,
     CramersV,
     DistanceCorrelation,
+    EntropyAverage,
     GoodmanKruskalGamma,
     GoodmanKruskalLambda,
     GoodmanKruskalTau,
@@ -55,7 +57,6 @@ from .metrics import (
     WeightedTau,
     Winsorized,
 )
-from .options import Alternative, EntropyAverage
 from .result import CorrelationResult
 from .variable_kind import VariableKind
 

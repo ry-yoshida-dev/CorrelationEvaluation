@@ -34,7 +34,7 @@ Homepage = "https://github.com/ry-yoshida-dev/CorrelationEvaluation"
 "Bug Tracker" = "https://github.com/ry-yoshida-dev/CorrelationEvaluation/issues"
 
 [tool.setuptools.package-data]
-correlation_evaluation = ["py.typed", "config/*/*.yaml", "config/*/*/*.yaml"]
+correlation_evaluation = ["py.typed", "config/*/*.yaml", "config/*/*/*.yaml", "config/*/*/*/*.yaml"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

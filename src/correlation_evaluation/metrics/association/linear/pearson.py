@@ -8,14 +8,15 @@ from array_type import Float64Array
 from numpy.typing import NDArray
 from scipy import stats
 
+from ....alternative import Alternative
 from ....computation import ColumnCorrelation
 from ....confidence_interval import ConfidenceInterval
 from ....matrix import CorrelationMatrix
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative, ParameterValidator
 from ....protocols import PearsonOutcome
 from ....result import CorrelationResult
+from ....validation import ParameterValidator
 
 
 @dataclass(frozen=True)

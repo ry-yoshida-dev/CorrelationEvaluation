@@ -6,11 +6,12 @@ from typing import ClassVar, override
 from array_type import BoolArray, Float64Array
 from scipy import stats
 
+from ....alternative import Alternative
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative, ParameterValidator
 from ....protocols import HypothesisOutcome
 from ....result import CorrelationResult
+from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 
 

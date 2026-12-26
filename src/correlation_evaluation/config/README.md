@@ -2,7 +2,7 @@
 
 ## Overview
 
-YAML presets holding every option at its default, one per `CorrelationMethod`, split into the same groups as [metrics/](../metrics/README.md) and named after the metric. Each preset names the method and its parameters and builds `CorrelationMethodConfig`. `Partial` and `Semipartial` sit in `association/linear/` beside the other linear metrics; their covariates are data rather than options, so a preset leaves them out and `with_covariates` attaches them. Copy a preset into an application config to change it.
+YAML presets holding every option at its default, one per `CorrelationMethod`, split into the same groups as [metrics/](../metrics/README.md) and named after the metric. Each preset names the method and its parameters and builds `CorrelationMethodConfig`. `Partial` and `Semipartial` sit in `association/linear/` beside the other linear metrics, and the mutual information metrics in `association/arbitrary/mutual_information/` as in the code; their covariates are data rather than options, so a preset leaves them out and `with_covariates` attaches them. Copy a preset into an application config to change it.
 
 ## Components
 

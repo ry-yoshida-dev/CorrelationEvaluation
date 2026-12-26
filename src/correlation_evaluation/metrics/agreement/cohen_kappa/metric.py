@@ -9,8 +9,8 @@ from sklearn.metrics import cohen_kappa_score
 
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import ParameterValidator
 from ....result import CorrelationResult
+from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 from .weighting import KappaWeighting
 

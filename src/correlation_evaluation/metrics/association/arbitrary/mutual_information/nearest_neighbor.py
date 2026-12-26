@@ -8,10 +8,10 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from sklearn.feature_selection import mutual_info_regression
 
-from ....method import CorrelationMethod
-from ....metric import CorrelationMetric
-from ....options import ParameterValidator
-from ....result import CorrelationResult
+from .....method import CorrelationMethod
+from .....metric import CorrelationMetric
+from .....result import CorrelationResult
+from .....validation import ParameterValidator
 
 
 @dataclass(frozen=True)

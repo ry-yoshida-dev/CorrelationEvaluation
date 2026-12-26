@@ -11,8 +11,8 @@ from scipy import stats
 from ....computation import ContingencyTable
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import ParameterValidator
 from ....result import CorrelationResult
+from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 
 

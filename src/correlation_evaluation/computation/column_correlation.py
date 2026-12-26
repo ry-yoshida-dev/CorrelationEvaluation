@@ -4,7 +4,7 @@ import numpy as np
 from array_type import BoolArray, Float64Array
 from scipy import stats
 
-from ..options import Alternative
+from ..alternative import Alternative
 
 
 class ColumnCorrelation:
