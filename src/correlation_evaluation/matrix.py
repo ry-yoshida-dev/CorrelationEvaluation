@@ -1,3 +1,5 @@
+"""Pairwise outcomes of a metric over the columns of a matrix."""
+
 from dataclasses import dataclass
 
 from array_type import Float64Array

@@ -1,3 +1,5 @@
+"""Measures of association."""
+
 from .arbitrary import (
     AdjustedMutualInformation,
     ChatterjeeXi,
@@ -5,6 +7,7 @@ from .arbitrary import (
     CorrelationRatio,
     CramersV,
     DistanceCorrelation,
+    EntropyAverage,
     GoodmanKruskalLambda,
     GoodmanKruskalTau,
     HilbertSchmidt,
@@ -39,6 +42,7 @@ from .monotonic import (
     BlomqvistBeta,
     GoodmanKruskalGamma,
     KendallTau,
+    KendallVariant,
     NormalScores,
     RankBiserial,
     SomersD,
@@ -58,12 +62,14 @@ __all__ = [
     "Cosine",
     "CramersV",
     "DistanceCorrelation",
+    "EntropyAverage",
     "GoodmanKruskalGamma",
     "GoodmanKruskalLambda",
     "GoodmanKruskalTau",
     "HilbertSchmidt",
     "HoeffdingD",
     "KendallTau",
+    "KendallVariant",
     "LaggedPearson",
     "Matthews",
     "MultiscaleGraph",

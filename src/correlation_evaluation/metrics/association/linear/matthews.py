@@ -1,3 +1,5 @@
+"""Matthews correlation coefficient between true and predicted classes."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,13 +7,14 @@ import numpy as np
 from array_type import Float64Array
 from sklearn.metrics import matthews_corrcoef
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class Matthews(CorrelationMetric):
+class Matthews(CorrelationMetric, method=CorrelationMethod.MATTHEWS):
     """
     Matthews correlation coefficient between true and predicted classes.
 

@@ -18,8 +18,8 @@ METRICS: list[CorrelationMetric] = [
     ce.Pearson(),
     ce.Cosine(),
     ce.LaggedPearson(),
-    ce.Partial(COVARIATES),
-    ce.Semipartial(COVARIATES),
+    ce.Partial(covariates=COVARIATES),
+    ce.Semipartial(covariates=COVARIATES),
     ce.BiweightMidcorrelation(),
     ce.PercentageBend(),
     ce.Winsorized(),
@@ -162,8 +162,8 @@ def test_covariate_adjusted_ignores_the_units_of_covariates(
     z: Float64Array = rng.standard_normal(200)
     x: Float64Array = z + 0.3 * rng.standard_normal(200)
     y: Float64Array = z + 0.3 * rng.standard_normal(200)
-    expected: CorrelationResult = metric_type(z).evaluate(x, y)
-    actual: CorrelationResult = metric_type(transform(z)).evaluate(x, y)
+    expected: CorrelationResult = metric_type(covariates=z).evaluate(x, y)
+    actual: CorrelationResult = metric_type(covariates=transform(z)).evaluate(x, y)
     assert actual.statistic == pytest.approx(expected.statistic, abs=1e-6)
     assert actual.p_value == pytest.approx(expected.p_value, abs=1e-6)
 
@@ -173,8 +173,10 @@ def test_covariate_adjusted_ignores_the_relative_units_of_covariates() -> None:
     z: Float64Array = rng.standard_normal((200, 2))
     x: Float64Array = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
     y: Float64Array = z.sum(axis=1) + 0.3 * rng.standard_normal(200)
-    assert ce.Partial(z * [1e-9, 1e9]).evaluate(x, y).statistic == pytest.approx(
-        ce.Partial(z).evaluate(x, y).statistic, abs=1e-9
+    assert ce.Partial(covariates=z * [1e-9, 1e9]).evaluate(
+        x, y
+    ).statistic == pytest.approx(
+        ce.Partial(covariates=z).evaluate(x, y).statistic, abs=1e-9
     )
 
 
@@ -184,8 +186,8 @@ def test_covariate_adjusted_removes_a_timestamp_covariate() -> None:
     trend: Float64Array = (timestamps - timestamps.mean()) / timestamps.std()
     x: Float64Array = trend + rng.standard_normal(200)
     y: Float64Array = trend + rng.standard_normal(200)
-    assert ce.Partial(timestamps).evaluate(x, y).statistic == pytest.approx(
-        ce.Partial(trend).evaluate(x, y).statistic, abs=1e-6
+    assert ce.Partial(covariates=timestamps).evaluate(x, y).statistic == pytest.approx(
+        ce.Partial(covariates=trend).evaluate(x, y).statistic, abs=1e-6
     )
 
 
@@ -346,10 +348,11 @@ def test_matrix_of_no_columns_is_empty() -> None:
 
 def test_covariate_matrix_decomposes_covariates_once_per_metric() -> None:
     covariates: Float64Array = np.random.default_rng(0).standard_normal(30)
-    metric: ce.Partial = ce.Partial(covariates)
+    metric: ce.Partial = ce.Partial(covariates=covariates)
     columns: Float64Array = np.random.default_rng(1).standard_normal((30, 3))
     _ = metric.evaluate_matrix(columns)
-    basis: Float64Array = metric._covariate_basis  # pyright: ignore[reportPrivateUsage]
+    basis: Float64Array | None = metric._covariate_basis  # pyright: ignore[reportPrivateUsage]
+    assert basis is not None
     _ = metric.evaluate(columns[:, 0], columns[:, 1])
     assert metric._covariate_basis is basis  # pyright: ignore[reportPrivateUsage]
 

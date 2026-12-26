@@ -1,0 +1,3 @@
+method: CohenKappa
+parameters:
+  weighting: unweighted

@@ -1,18 +1,21 @@
+"""Pearson correlation after pulling each tail of each variable to its quantile."""
+
 import math
 from dataclasses import dataclass
 from typing import override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class Winsorized(CorrelationMetric):
+class Winsorized(CorrelationMetric, method=CorrelationMethod.WINSORIZED):
     """
     Pearson correlation after pulling each tail of each variable to its quantile.
 
@@ -25,6 +28,7 @@ class Winsorized(CorrelationMetric):
     limit: float = 0.2
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_real_numbers(limit=self.limit)
         if not 0 <= self.limit < 0.5:
             raise ValueError("limit must be in [0, 0.5)")

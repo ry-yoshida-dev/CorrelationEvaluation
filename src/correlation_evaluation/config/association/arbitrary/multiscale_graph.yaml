@@ -1,0 +1,4 @@
+method: MultiscaleGraph
+parameters:
+  num_permutations: 1000
+  random_state: 0

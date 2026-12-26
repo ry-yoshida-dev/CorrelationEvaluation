@@ -1,0 +1,5 @@
+method: NearestNeighborMutualInformation
+parameters:
+  num_neighbors: 3
+  is_correlation_scaled: false
+  random_state: 0

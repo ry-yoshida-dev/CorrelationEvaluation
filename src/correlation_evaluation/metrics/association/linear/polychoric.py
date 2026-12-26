@@ -1,3 +1,5 @@
+"""Polychoric correlation between two ordinal variables."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,15 +7,15 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from scipy import optimize, stats
 
-from ....computation import BivariateNormal
-from ....contingency_table import ContingencyTable
+from ....computation import BivariateNormal, ContingencyTable
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class Polychoric(CorrelationMetric):
+class Polychoric(CorrelationMetric, method=CorrelationMethod.POLYCHORIC):
     """
     Polychoric correlation between two ordinal variables.
 

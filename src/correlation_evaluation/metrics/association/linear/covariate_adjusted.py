@@ -1,3 +1,5 @@
+"""Correlation after linearly removing covariates."""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, replace
 from functools import cached_property
@@ -5,13 +7,14 @@ from typing import Self, override
 
 import numpy as np
 from array_type import Float64Array
+from numpy.typing import ArrayLike
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....computation import ColumnSpace
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
-from ....types import ScalingMethod
+from ....scaling import ScalingMethod
 from ....variable_kind import VariableKind
 
 
@@ -23,30 +26,86 @@ class CovariateAdjusted(CorrelationMetric, ABC):
     The p-value tests whether x and y are related given the covariates, through
     the partial correlation. Undefined when no degrees of freedom remain, where a
     partial correlation is always 1 in magnitude. Collinear covariates count once,
-    and the units and offsets of covariates do not affect the value.
-    Metrics compare by identity, because they hold an array.
+    and the units and offsets of covariates do not affect the value. Without
+    covariates, the value is the Pearson correlation, or the Spearman correlation
+    when rank-based. A config section sets only `is_rank_based`; attach the
+    covariates of the data with `with_covariates`. Metrics compare equal when
+    their options and covariates are equal.
 
     Attributes
     ----------
-    covariates : Float64Array
-        The covariates with shape (n_samples,) or (n_samples, n_covariates).
     is_rank_based : bool
         Whether to rank all variables first, for a Spearman-type correlation.
+    covariates : Float64Array | None
+        The covariates with shape (n_samples,) or (n_samples, n_covariates);
+        None for no covariates.
     """
 
-    covariates: Float64Array = field(repr=False)
     is_rank_based: bool = False
+    covariates: Float64Array | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(is_rank_based=self.is_rank_based)
-        object.__setattr__(
-            self,
-            "covariates",
-            VariableKind.MULTIVARIATE.encode(self.covariates, "covariates"),
+        if self.covariates is not None:
+            object.__setattr__(
+                self,
+                "covariates",
+                VariableKind.MULTIVARIATE.encode(self.covariates, "covariates"),
+            )
+
+    @override
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, CovariateAdjusted) or type(other) is not type(self):
+            return NotImplemented
+        if self.is_rank_based != other.is_rank_based:
+            return False
+        if self.covariates is None or other.covariates is None:
+            return self.covariates is None and other.covariates is None
+        return bool(np.array_equal(self.covariates, other.covariates))
+
+    @override
+    def __hash__(self) -> int:
+        if self.covariates is None:
+            return hash((type(self), self.is_rank_based))
+        return hash(
+            (
+                type(self),
+                self.is_rank_based,
+                self.covariates.shape,
+                self.covariates.tobytes(),
+            )
+        )
+
+    def with_covariates(self, covariates: ArrayLike) -> Self:
+        """
+        Get this metric with the covariates of the data attached.
+
+        Parameters
+        ----------
+        covariates : ArrayLike
+            The covariates with shape (n_samples,) or (n_samples, n_covariates).
+
+        Returns
+        -------
+        Self
+            A copy with the covariates, which replace any attached before.
+
+        Raises
+        ------
+        TypeError
+            If the covariates are not numbers.
+        ValueError
+            If the covariates are empty, not finite, or have an unsupported shape.
+        """
+        return replace(
+            self, covariates=VariableKind.MULTIVARIATE.encode(covariates, "covariates")
         )
 
     @override
     def _validate_num_samples(self, num_samples: int) -> None:
+        if self.covariates is None:
+            return
         num_rows: int = np.size(self.covariates, axis=0)
         if num_rows != num_samples:
             raise ValueError(
@@ -57,6 +116,8 @@ class CovariateAdjusted(CorrelationMetric, ABC):
     def _with_scaled_data(self, scaling: ScalingMethod) -> Self:
         # A nonlinear method would otherwise change how x and y relate to the
         # covariates, so that removing them no longer removes their effect.
+        if self.covariates is None:
+            return self
         return replace(
             self,
             covariates=scaling.build_scaler()
@@ -69,7 +130,11 @@ class CovariateAdjusted(CorrelationMetric, ABC):
         if self.is_rank_based:
             x = stats.rankdata(x)
             y = stats.rankdata(y)
-        basis: Float64Array = self._covariate_basis
+        basis: Float64Array = (
+            np.empty((x.size, 0))
+            if self._covariate_basis is None
+            else self._covariate_basis
+        )
         num_covariates: int = np.size(basis, axis=1)
         degrees_of_freedom: int = x.size - num_covariates - 2
         if degrees_of_freedom <= 0:
@@ -90,8 +155,10 @@ class CovariateAdjusted(CorrelationMetric, ABC):
         )
 
     @cached_property
-    def _covariate_basis(self) -> Float64Array:
+    def _covariate_basis(self) -> Float64Array | None:
         # Decomposed once, because a matrix evaluates many pairs with these covariates.
+        if self.covariates is None:
+            return None
         return ColumnSpace.orthonormal_basis(
             stats.rankdata(self.covariates, axis=0)
             if self.is_rank_based

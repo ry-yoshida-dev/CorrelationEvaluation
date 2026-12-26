@@ -1,3 +1,5 @@
+"""Cosine similarity, a Pearson correlation that does not center the variables."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,13 +7,14 @@ import numpy as np
 from array_type import Float64Array
 from data_scaler import ScalingKind
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....scaling_restriction import ScalingRestriction
+from ....scaling import ScalingRestriction
 
 
 @dataclass(frozen=True)
-class Cosine(CorrelationMetric):
+class Cosine(CorrelationMetric, method=CorrelationMethod.COSINE):
     """
     Cosine similarity, a Pearson correlation that does not center the variables.
 

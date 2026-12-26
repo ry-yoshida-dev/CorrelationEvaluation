@@ -1,3 +1,5 @@
+"""Confidence interval of a correlation statistic."""
+
 from dataclasses import dataclass
 
 

@@ -1,0 +1,3 @@
+method: Winsorized
+parameters:
+  limit: 0.2

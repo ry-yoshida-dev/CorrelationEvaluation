@@ -12,8 +12,8 @@ from correlation_evaluation import CorrelationMetric, CorrelationResult, Variabl
 NUMERIC_METRICS: list[CorrelationMetric] = [
     ce.Pearson(),
     ce.LaggedPearson(),
-    ce.Partial(np.arange(30.0) ** 2),
-    ce.Semipartial(np.arange(30.0) ** 2),
+    ce.Partial(covariates=np.arange(30.0) ** 2),
+    ce.Semipartial(covariates=np.arange(30.0) ** 2),
     ce.BiweightMidcorrelation(),
     ce.PercentageBend(),
     ce.Winsorized(),
@@ -330,10 +330,14 @@ def test_identity_comparison_of_array_holders() -> None:
     assert len({matrix, matrix, table}) == 2
 
 
-def test_identity_comparison_of_covariate_adjusted_metrics() -> None:
+def test_value_comparison_of_covariate_adjusted_metrics() -> None:
     first: ce.Partial = ce.Partial(covariates=np.arange(5.0))
-    assert first == first
+    assert first == ce.Partial(covariates=np.arange(5.0))
+    assert hash(first) == hash(ce.Partial(covariates=np.arange(5.0)))
     assert first != ce.Partial(covariates=np.arange(5.0) ** 2)
+    assert first != ce.Semipartial(covariates=np.arange(5.0))
+    assert first != ce.Partial()
+    assert ce.Partial() == ce.Partial()
 
 
 def test_t_test_of_another_correlation() -> None:
@@ -383,7 +387,10 @@ def test_validation_shared_labels_reject_numbers_with_strings(
             lambda: ce.NearestNeighborMutualInformation(is_correlation_scaled="no"),  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
             "is_correlation_scaled",
         ),
-        (lambda: ce.Partial(np.arange(3.0), is_rank_based="no"), "is_rank_based"),  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+        (
+            lambda: ce.Partial(is_rank_based="no"),  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+            "is_rank_based",
+        ),
     ],
 )
 def test_validation_non_boolean_option_is_rejected_at_construction(

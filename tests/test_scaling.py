@@ -42,9 +42,9 @@ def concrete_metrics(
 
 def build_metric(metric_class: type[CorrelationMetric]) -> CorrelationMetric:
     if metric_class is ce.Partial:
-        return ce.Partial(np.exp(np.linspace(0.0, 2.0, NUM_SAMPLES)))
+        return ce.Partial(covariates=np.exp(np.linspace(0.0, 2.0, NUM_SAMPLES)))
     if metric_class is ce.Semipartial:
-        return ce.Semipartial(np.exp(np.linspace(0.0, 2.0, NUM_SAMPLES)))
+        return ce.Semipartial(covariates=np.exp(np.linspace(0.0, 2.0, NUM_SAMPLES)))
     return metric_class()
 
 
@@ -180,9 +180,10 @@ def test_scaling_transforms_covariates_with_the_variables(
     y: NDArray[np.float64] = covariate + 0.3 * rng.lognormal(size=200)
     scaling: PowerScalingParameters = PowerScalingParameters()
     expected: CorrelationResult = metric_class(
-        scale_column(covariate, scaling)
+        covariates=scale_column(covariate, scaling)
     ).evaluate(scale_column(x, scaling), scale_column(y, scaling))
-    metric: ce.Partial | ce.Semipartial = metric_class(covariate)
+    metric: ce.Partial | ce.Semipartial = metric_class(covariates=covariate)
+    assert metric.covariates is not None
     original: NDArray[np.float64] = metric.covariates.copy()
     result: CorrelationResult = metric.evaluate_with_scaling(x, y, scaling)
     assert result.statistic == pytest.approx(expected.statistic)
@@ -195,7 +196,7 @@ def test_affine_scaling_keeps_a_partial_correlation() -> None:
     covariate: NDArray[np.float64] = rng.standard_normal(100)
     x: NDArray[np.float64] = covariate + rng.standard_normal(100)
     y: NDArray[np.float64] = covariate + rng.standard_normal(100)
-    metric: ce.Partial = ce.Partial(covariate)
+    metric: ce.Partial = ce.Partial(covariates=covariate)
     assert metric.evaluate_with_scaling(
         x, y, FeatureScaling.STANDARD
     ).statistic == pytest.approx(metric.evaluate(x, y).statistic)
