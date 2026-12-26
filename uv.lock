@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:20:10.001398Z"
+exclude-newer = "2026-12-19T12:20:10.319276Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -125,7 +125,7 @@ wheels = [
 
 [[package]]
 name = "correlation-evaluation"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
