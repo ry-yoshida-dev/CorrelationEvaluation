@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:20:10.319276Z"
+exclude-newer = "2026-12-19T14:15:34.411623Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -150,7 +150,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "data-scaler", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "data-scaler", specifier = ">=0.1.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "dataclass-initializer", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "parameter-validator", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
@@ -170,7 +170,7 @@ dev = [
 
 [[package]]
 name = "data-scaler"
-version = "0.1.0"
+version = "0.1.1"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
@@ -179,9 +179,9 @@ dependencies = [
     { name = "parameter-validator" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.0/data_scaler-0.1.0.tar.gz", hash = "sha256:a2291571cc299d87a2b916e9153e05c55ca042f80248e86d798ecced7a4b7aa5" }
+sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1.tar.gz", hash = "sha256:efe91d1c5d5699a4602a76667eda220af552090f94b5ae0a1797908ee713eee0" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.0/data_scaler-0.1.0-py3-none-any.whl", hash = "sha256:21c92416de4aca9d6e057e70fb6e8e421f4c0fc1f25b9544708f5f335ae26441" },
+    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1-py3-none-any.whl", hash = "sha256:94e90898732a69b8a110615c5b73df70c1a5bba21446d8a7dd8a1cca925cc531" },
 ]
 
 [[package]]
