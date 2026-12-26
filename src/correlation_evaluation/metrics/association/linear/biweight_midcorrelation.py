@@ -1,17 +1,22 @@
+"""Median-based correlation that smoothly down-weights outliers."""
+
 import math
 from dataclasses import dataclass
 from typing import override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class BiweightMidcorrelation(CorrelationMetric):
+class BiweightMidcorrelation(
+    CorrelationMetric, method=CorrelationMethod.BIWEIGHT_MIDCORRELATION
+):
     """
     Median-based correlation that smoothly down-weights outliers.
 
@@ -28,6 +33,7 @@ class BiweightMidcorrelation(CorrelationMetric):
     tuning_constant: float = 9.0
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_real_numbers(tuning_constant=self.tuning_constant)
         if not 0 < self.tuning_constant < math.inf:
             raise ValueError("tuning_constant must be positive and finite")

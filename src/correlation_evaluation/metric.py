@@ -1,3 +1,7 @@
+"""Measure of the association between two variables."""
+
+from __future__ import annotations
+
 import math
 from abc import ABC, abstractmethod
 from dataclasses import replace
@@ -10,9 +14,9 @@ from data_scaler import ScalingKind
 from numpy.typing import ArrayLike, NDArray
 
 from .matrix import CorrelationMatrix
+from .method import CorrelationMethod
 from .result import CorrelationResult
-from .scaling_restriction import ScalingRestriction
-from .types import ScalingMethod
+from .scaling import ScalingMethod, ScalingRestriction
 from .variable_kind import VariableKind
 
 
@@ -24,8 +28,15 @@ class CorrelationMetric(ABC):
     data they accept with class variables and implement only the computation on
     validated data; this class handles validation and undefined cases.
 
+    Each concrete metric names its method in the class statement, such as
+    ``class Pearson(CorrelationMetric, method=CorrelationMethod.PEARSON)``, which
+    registers it so that `CorrelationMethodConfig` can build it from a config
+    section. Abstract intermediate classes name none.
+
     Attributes
     ----------
+    method : CorrelationMethod
+        The method this metric implements.
     x_kind : VariableKind
         Measurement scale of x.
     y_kind : VariableKind
@@ -47,6 +58,7 @@ class CorrelationMetric(ABC):
         variables; None when it sets none. See `supported_scaling_kinds`.
     """
 
+    method: ClassVar[CorrelationMethod]
     x_kind: ClassVar[VariableKind] = VariableKind.NUMERIC
     y_kind: ClassVar[VariableKind] = VariableKind.NUMERIC
     min_samples: ClassVar[int] = 3
@@ -59,6 +71,35 @@ class CorrelationMetric(ABC):
     # Squares and products of four such values stay far from overflow and underflow.
     _MIN_SAFE_MAGNITUDE: ClassVar[float] = 1e-50
     _MAX_SAFE_MAGNITUDE: ClassVar[float] = 1e50
+
+    _types: ClassVar[dict[CorrelationMethod, type[CorrelationMetric]]] = {}
+
+    def __init_subclass__(cls, *, method: CorrelationMethod | None = None) -> None:
+        """Register a concrete metric under its method."""
+        super().__init_subclass__()
+        if method is None:
+            return
+        if method in CorrelationMetric._types:
+            raise TypeError(f"{method.value} already has a metric")
+        cls.method = method
+        CorrelationMetric._types[method] = cls
+
+    @staticmethod
+    def type_of(method: CorrelationMethod) -> type[CorrelationMetric]:
+        """
+        Get the metric class of a method.
+
+        Parameters
+        ----------
+        method : CorrelationMethod
+            The method.
+
+        Returns
+        -------
+        type[CorrelationMetric]
+            The registered metric class.
+        """
+        return CorrelationMetric._types[method]
 
     @classmethod
     def supported_scaling_kinds(cls) -> frozenset[ScalingKind]:

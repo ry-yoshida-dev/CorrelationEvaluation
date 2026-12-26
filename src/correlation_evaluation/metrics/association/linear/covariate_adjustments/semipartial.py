@@ -1,13 +1,16 @@
+"""Semipartial (part) correlation, with the covariates removed from y only."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import Float64Array
 
+from .....method import CorrelationMethod
 from ..covariate_adjusted import CovariateAdjusted
 
 
 @dataclass(frozen=True, eq=False)
-class Semipartial(CovariateAdjusted):
+class Semipartial(CovariateAdjusted, method=CorrelationMethod.SEMIPARTIAL):
     """
     Semipartial (part) correlation, with the covariates removed from y only.
 

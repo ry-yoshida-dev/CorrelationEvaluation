@@ -1,12 +1,12 @@
+"""Pairwise distance operations shared by distance and kernel metrics."""
+
 import numpy as np
 from array_type import Float64Array
 from scipy.spatial.distance import pdist, squareform
 
 
 class PairwiseDistance:
-    """
-    Pairwise distance operations shared by distance and kernel metrics.
-    """
+    """Pairwise distance operations shared by distance and kernel metrics."""
 
     @staticmethod
     def euclidean(values: Float64Array) -> Float64Array:

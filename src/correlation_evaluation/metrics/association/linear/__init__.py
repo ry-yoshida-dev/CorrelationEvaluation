@@ -1,3 +1,5 @@
+"""Association that extends to a straight line, y = a + bx."""
+
 from .biserial import Biserial
 from .biweight_midcorrelation import BiweightMidcorrelation
 from .canonical import Canonical

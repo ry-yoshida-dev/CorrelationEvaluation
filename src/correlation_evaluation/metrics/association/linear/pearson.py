@@ -1,23 +1,26 @@
+"""Pearson product-moment correlation, the strength of a linear relationship."""
+
 from dataclasses import dataclass
 from typing import override
 
 import numpy as np
 from array_type import Float64Array
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from scipy import stats
 
+from ....alternative import Alternative
 from ....computation import ColumnCorrelation
 from ....confidence_interval import ConfidenceInterval
 from ....matrix import CorrelationMatrix
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative
-from ....parameter_validator import ParameterValidator
-from ....pearson_outcome import PearsonOutcome
+from ....protocols import PearsonOutcome
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class Pearson(CorrelationMetric):
+class Pearson(CorrelationMetric, method=CorrelationMethod.PEARSON):
     """
     Pearson product-moment correlation, the strength of a linear relationship.
 
@@ -33,7 +36,8 @@ class Pearson(CorrelationMetric):
     confidence_level: float = 0.95
 
     def __post_init__(self) -> None:
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        """Validate the options."""
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
         ParameterValidator.require_real_numbers(confidence_level=self.confidence_level)
         if not 0 < self.confidence_level < 1:
             raise ValueError("confidence_level must be in (0, 1)")

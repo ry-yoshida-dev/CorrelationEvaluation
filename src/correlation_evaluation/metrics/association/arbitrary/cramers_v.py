@@ -1,20 +1,23 @@
+"""Cramér's V, a chi-square association that ranges from 0 to 1 for any table size."""
+
 import math
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array, Int64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
-from ....contingency_table import ContingencyTable
+from ....computation import ContingencyTable
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class CramersV(CorrelationMetric):
+class CramersV(CorrelationMetric, method=CorrelationMethod.CRAMERS_V):
     """
     Cramér's V, a chi-square association that ranges from 0 to 1 for any table size.
 
@@ -31,6 +34,7 @@ class CramersV(CorrelationMetric):
     y_kind: ClassVar[VariableKind] = VariableKind.CATEGORICAL
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(is_bias_corrected=self.is_bias_corrected)
 
     @override

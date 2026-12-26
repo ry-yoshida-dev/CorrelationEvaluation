@@ -1,6 +1,10 @@
+"""Concrete metrics, divided by what they measure the distance from."""
+
 from .agreement import (
     CohenKappa,
     Intraclass,
+    IntraclassForm,
+    KappaWeighting,
     LinConcordance,
 )
 from .association import (
@@ -15,12 +19,14 @@ from .association import (
     Cosine,
     CramersV,
     DistanceCorrelation,
+    EntropyAverage,
     GoodmanKruskalGamma,
     GoodmanKruskalLambda,
     GoodmanKruskalTau,
     HilbertSchmidt,
     HoeffdingD,
     KendallTau,
+    KendallVariant,
     LaggedPearson,
     Matthews,
     MultiscaleGraph,
@@ -60,13 +66,17 @@ __all__ = [
     "Cosine",
     "CramersV",
     "DistanceCorrelation",
+    "EntropyAverage",
     "GoodmanKruskalGamma",
     "GoodmanKruskalLambda",
     "GoodmanKruskalTau",
     "HilbertSchmidt",
     "HoeffdingD",
     "Intraclass",
+    "IntraclassForm",
+    "KappaWeighting",
     "KendallTau",
+    "KendallVariant",
     "LaggedPearson",
     "LinConcordance",
     "Matthews",

@@ -1,0 +1,3 @@
+method: CramersV
+parameters:
+  is_bias_corrected: false

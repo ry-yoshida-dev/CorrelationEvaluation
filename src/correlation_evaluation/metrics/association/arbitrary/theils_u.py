@@ -1,3 +1,5 @@
+"""Theil's U (uncertainty coefficient) of y given x."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -6,13 +8,14 @@ from array_type import Float64Array, Int64Array
 from scipy import stats
 from sklearn.metrics import mutual_info_score
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class TheilsU(CorrelationMetric):
+class TheilsU(CorrelationMetric, method=CorrelationMethod.THEILS_U):
     """
     Theil's U (uncertainty coefficient) of y given x.
 

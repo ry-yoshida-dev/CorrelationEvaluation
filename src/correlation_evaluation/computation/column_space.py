@@ -1,3 +1,5 @@
+"""Span of the columns of a data matrix, independent of their units."""
+
 import sys
 
 import numpy as np
@@ -5,9 +7,7 @@ from array_type import BoolArray, Float64Array
 
 
 class ColumnSpace:
-    """
-    Span of the columns of a data matrix, independent of their units.
-    """
+    """Span of the columns of a data matrix, independent of their units."""
 
     @staticmethod
     def orthonormal_basis(values: Float64Array) -> Float64Array:

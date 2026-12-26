@@ -1,0 +1,3 @@
+method: BiweightMidcorrelation
+parameters:
+  tuning_constant: 9.0

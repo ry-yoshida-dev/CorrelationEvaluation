@@ -1,15 +1,18 @@
+"""Blomqvist's beta (quadrant correlation), the agreement of signs around medians."""
+
 from dataclasses import dataclass
 from typing import override
 
 import numpy as np
 from array_type import Float64Array
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class BlomqvistBeta(CorrelationMetric):
+class BlomqvistBeta(CorrelationMetric, method=CorrelationMethod.BLOMQVIST_BETA):
     """
     Blomqvist's beta (quadrant correlation), the agreement of signs around medians.
 

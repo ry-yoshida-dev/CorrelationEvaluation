@@ -2,7 +2,7 @@
 
 ## Overview
 
-CorrelationEvaluation (`correlation_evaluation`) is a Python package of metrics that measure the relationship between two variables, behind one API. Each metric is an object holding its options, with `evaluate` for one pair of variables, `evaluate_matrix` for every pair of columns, and `evaluate_with_scaling` to scale the variables first. It wraps SciPy and scikit-learn, and computes from the published formula only what they lack.
+CorrelationEvaluation (`correlation_evaluation`) is a Python package of metrics that measure the relationship between two variables, behind one API. Each metric is a frozen dataclass of its options, buildable from a YAML config section, with `evaluate` for one pair of variables, `evaluate_matrix` for every pair of columns, and `evaluate_with_scaling` to scale the variables first. It wraps SciPy and scikit-learn, and computes from the published formula only what they lack.
 
 Metrics are divided by what they measure the distance from: independence, for measures of association, or equal values, y = x, for measures of agreement. Measures of association are grouped further by how far the relationship they capture extends, each extent including the previous one. Linear ones divide by whether they correlate the observed values as they are or the underlying values they stand for: the bulk of the data past a few outliers, or the normal variables that labels were cut from.
 
@@ -21,7 +21,7 @@ Metrics are divided by what they measure the distance from: independence, for me
 pip install .
 ```
 
-Git must be available, because the [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) dependency installs from its repository.
+Git must be available, because the [DataScaler](https://github.com/ry-yoshida-dev/DataScaler) and [DataclassInitializer](https://github.com/ry-yoshida-dev/DataclassInitializer) dependencies install from their repositories.
 
 ## Usage
 
@@ -54,5 +54,34 @@ from data_scaler import FeatureScaling
 
 print(
     DistanceCorrelation().evaluate_with_scaling(X, Y, FeatureScaling.STANDARD).statistic
+)
+```
+
+Remove covariates first; their values are data, so they attach to the metric rather than to its options:
+
+```python
+from correlation_evaluation import Partial
+
+print(Partial(is_rank_based=True).with_covariates(Z).evaluate(x, y).statistic)
+```
+
+Build a metric from a config section, named by `method` with its `parameters`. [config/](src/correlation_evaluation/config/README.md) holds a preset of every metric at its defaults:
+
+```yaml
+metric:
+  method: Pearson
+  parameters:
+    alternative: two-sided
+    confidence_level: 0.9
+```
+
+```python
+from correlation_evaluation import CorrelationMethodConfig
+from dictconfig_handler import DictConfigHandler
+
+metric = (
+    DictConfigHandler(cfg)
+    .build_dataclass(CorrelationMethodConfig, "metric")
+    .build_metric()
 )
 ```

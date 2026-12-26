@@ -1,3 +1,5 @@
+"""Goodman and Kruskal's gamma, which ignores tied pairs entirely."""
+
 import math
 from dataclasses import dataclass
 from typing import override
@@ -6,12 +8,15 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class GoodmanKruskalGamma(CorrelationMetric):
+class GoodmanKruskalGamma(
+    CorrelationMetric, method=CorrelationMethod.GOODMAN_KRUSKAL_GAMMA
+):
     """
     Goodman and Kruskal's gamma, which ignores tied pairs entirely.
 

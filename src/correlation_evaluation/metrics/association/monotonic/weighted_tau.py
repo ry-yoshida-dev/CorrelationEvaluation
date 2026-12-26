@@ -1,16 +1,19 @@
+"""Kendall's tau with hyperbolic weights that emphasize top-ranked items."""
+
 from dataclasses import dataclass
 from typing import override
 
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class WeightedTau(CorrelationMetric):
+class WeightedTau(CorrelationMetric, method=CorrelationMethod.WEIGHTED_TAU):
     """
     Kendall's tau with hyperbolic weights that emphasize top-ranked items.
 
@@ -26,6 +29,7 @@ class WeightedTau(CorrelationMetric):
     is_additive: bool = True
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(is_additive=self.is_additive)
 
     @override

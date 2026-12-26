@@ -1,3 +1,5 @@
+"""Standard bivariate normal distribution."""
+
 import math
 from typing import ClassVar
 
@@ -7,9 +9,7 @@ from scipy import special, stats
 
 
 class BivariateNormal:
-    """
-    Standard bivariate normal distribution.
-    """
+    """Standard bivariate normal distribution."""
 
     # Owen's T arguments divide by the limits, and its identity holds in the limit.
     _ZERO_REPLACEMENT: ClassVar[float] = 1e-12

@@ -1,0 +1,3 @@
+method: WeightedTau
+parameters:
+  is_additive: true

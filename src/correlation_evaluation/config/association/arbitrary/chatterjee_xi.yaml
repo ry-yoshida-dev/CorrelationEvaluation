@@ -1,0 +1,4 @@
+method: ChatterjeeXi
+parameters:
+  is_y_continuous: false
+  random_state: 0

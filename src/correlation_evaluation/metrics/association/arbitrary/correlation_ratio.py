@@ -1,3 +1,5 @@
+"""Correlation ratio (eta) of a categorical x with a numeric y."""
+
 import math
 import sys
 from dataclasses import dataclass
@@ -7,13 +9,14 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class CorrelationRatio(CorrelationMetric):
+class CorrelationRatio(CorrelationMetric, method=CorrelationMethod.CORRELATION_RATIO):
     """
     Correlation ratio (eta) of a categorical x with a numeric y.
 

@@ -1,3 +1,5 @@
+"""Hoeffding's D, scaled by 30 so that it ranges from -0.5 to 1."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,12 +7,13 @@ import numpy as np
 from array_type import BoolArray, Float64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class HoeffdingD(CorrelationMetric):
+class HoeffdingD(CorrelationMetric, method=CorrelationMethod.HOEFFDING_D):
     """
     Hoeffding's D, scaled by 30 so that it ranges from -0.5 to 1.
 

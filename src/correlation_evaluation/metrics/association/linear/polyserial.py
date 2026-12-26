@@ -1,3 +1,5 @@
+"""Polyserial correlation of an ordinal x with a numeric y."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,13 +7,14 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class Polyserial(CorrelationMetric):
+class Polyserial(CorrelationMetric, method=CorrelationMethod.POLYSERIAL):
     """
     Polyserial correlation of an ordinal x with a numeric y.
 

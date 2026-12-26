@@ -1,18 +1,23 @@
+"""Distance correlation, zero only under independence for finite-moment variables."""
+
 import math
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 
 from ....computation import PairwiseDistance
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class DistanceCorrelation(CorrelationMetric):
+class DistanceCorrelation(
+    CorrelationMetric, method=CorrelationMethod.DISTANCE_CORRELATION
+):
     """
     Distance correlation, zero only under independence for finite-moment variables.
 
@@ -37,6 +42,7 @@ class DistanceCorrelation(CorrelationMetric):
     min_samples: ClassVar[int] = 4
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(
             is_squared=self.is_squared, is_bias_corrected=self.is_bias_corrected
         )

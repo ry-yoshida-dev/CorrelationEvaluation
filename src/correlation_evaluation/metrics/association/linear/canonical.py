@@ -1,3 +1,5 @@
+"""First canonical correlation between linear combinations of x and y."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,16 +7,19 @@ import numpy as np
 from array_type import Float64Array
 
 from ....computation import ColumnSpace
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class Canonical(CorrelationMetric):
+class Canonical(CorrelationMetric, method=CorrelationMethod.CANONICAL):
     """
-    First canonical correlation, the largest correlation between linear combinations
-    of the features of x and of y.
+    First canonical correlation between linear combinations of x and y.
+
+    It is the largest correlation between linear combinations of the features of
+    x and of y.
 
     Undefined unless there are more samples than features in x and y combined,
     because any data then fits perfectly.

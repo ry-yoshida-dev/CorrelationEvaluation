@@ -1,19 +1,22 @@
+"""Somers' D of y given x, Kendall's tau normalized by pairs untied on x."""
+
 import math
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array, Int64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
+from ....alternative import Alternative
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative
-from ....parameter_validator import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class SomersD(CorrelationMetric):
+class SomersD(CorrelationMetric, method=CorrelationMethod.SOMERS_D):
     """
     Somers' D of y given x, Kendall's tau normalized by pairs untied on x.
 
@@ -34,7 +37,8 @@ class SomersD(CorrelationMetric):
     _CHUNK_SIZE: ClassVar[int] = 256
 
     def __post_init__(self) -> None:
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        """Validate the options."""
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
