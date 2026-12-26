@@ -5,12 +5,12 @@ from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....scaling import ScalingRestriction
-from ....validation import ParameterValidator
 from .form import IntraclassForm
 
 
@@ -37,7 +37,7 @@ class Intraclass(CorrelationMetric, method=CorrelationMethod.INTRACLASS):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(IntraclassForm, form=self.form)
+        ParameterValidator.require_instances(IntraclassForm, form=self.form)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:

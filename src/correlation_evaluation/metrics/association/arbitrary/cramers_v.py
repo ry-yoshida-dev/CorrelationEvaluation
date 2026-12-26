@@ -6,13 +6,13 @@ from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array, Int64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....computation import ContingencyTable
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 
 

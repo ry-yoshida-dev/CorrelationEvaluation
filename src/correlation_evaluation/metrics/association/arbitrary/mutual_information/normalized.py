@@ -5,12 +5,12 @@ from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from sklearn.metrics import normalized_mutual_info_score
 
 from .....method import CorrelationMethod
 from .....metric import CorrelationMetric
 from .....result import CorrelationResult
-from .....validation import ParameterValidator
 from .....variable_kind import VariableKind
 from .entropy_average import EntropyAverage
 
@@ -35,7 +35,7 @@ class NormalizedMutualInformation(
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(EntropyAverage, average=self.average)
+        ParameterValidator.require_instances(EntropyAverage, average=self.average)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:

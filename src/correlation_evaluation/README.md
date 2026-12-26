@@ -18,7 +18,6 @@ Metrics of the relationship between two variables behind one API: the `Correlati
 | [confidence_interval.py](./confidence_interval.py) | `ConfidenceInterval`. |
 | [metrics/](./metrics/README.md) | Concrete metrics, grouped by what they measure. |
 | [config/](./config/README.md) | YAML presets of every metric, mirroring the groups of `metrics/`. |
-| [validation/](./validation/README.md) | Runtime checks of metric options. |
 | [scaling/](./scaling/README.md) | The scaling methods that metrics accept, and the restrictions they set. |
 | [computation/](./computation/README.md) | Numerical building blocks of metrics. |
 | [protocols/](./protocols/README.md) | Result shapes of the backing significance tests. |

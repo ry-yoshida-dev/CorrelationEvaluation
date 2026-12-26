@@ -6,12 +6,12 @@ from typing import override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 
 
 @dataclass(frozen=True)

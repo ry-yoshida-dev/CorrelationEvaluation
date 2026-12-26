@@ -6,6 +6,7 @@ from typing import override
 import numpy as np
 from array_type import Float64Array
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....alternative import Alternative
@@ -16,7 +17,6 @@ from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....protocols import PearsonOutcome
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 
 
 @dataclass(frozen=True)
@@ -37,7 +37,7 @@ class Pearson(CorrelationMetric, method=CorrelationMethod.PEARSON):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
         ParameterValidator.require_real_numbers(confidence_level=self.confidence_level)
         if not 0 < self.confidence_level < 1:
             raise ValueError("confidence_level must be in (0, 1)")

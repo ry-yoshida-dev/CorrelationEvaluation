@@ -4,13 +4,13 @@ from dataclasses import dataclass
 from typing import override
 
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from .....alternative import Alternative
 from .....method import CorrelationMethod
 from .....metric import CorrelationMetric
 from .....result import CorrelationResult
-from .....validation import ParameterValidator
 from .variant import KendallVariant
 
 
@@ -32,8 +32,8 @@ class KendallTau(CorrelationMetric, method=CorrelationMethod.KENDALL_TAU):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(KendallVariant, variant=self.variant)
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        ParameterValidator.require_instances(KendallVariant, variant=self.variant)
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:

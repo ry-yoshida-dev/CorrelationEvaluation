@@ -6,6 +6,7 @@ from typing import override
 import numpy as np
 from array_type import Float64Array
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....alternative import Alternative
@@ -14,7 +15,6 @@ from ....matrix import CorrelationMatrix
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ class Spearman(CorrelationMetric, method=CorrelationMethod.SPEARMAN):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:

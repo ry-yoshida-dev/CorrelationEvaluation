@@ -8,13 +8,13 @@ from typing import Self, override
 import numpy as np
 from array_type import Float64Array
 from numpy.typing import ArrayLike
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....computation import ColumnSpace
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....scaling import ScalingMethod
-from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 
 

@@ -5,12 +5,12 @@ from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array
+from parameter_validator import ParameterValidator
 from sklearn.metrics import cohen_kappa_score
 
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 from .weighting import KappaWeighting
 
@@ -37,7 +37,7 @@ class CohenKappa(CorrelationMetric, method=CorrelationMethod.COHEN_KAPPA):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(KappaWeighting, weighting=self.weighting)
+        ParameterValidator.require_instances(KappaWeighting, weighting=self.weighting)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import BoolArray, Float64Array
+from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....alternative import Alternative
@@ -11,7 +12,6 @@ from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....protocols import HypothesisOutcome
 from ....result import CorrelationResult
-from ....validation import ParameterValidator
 from ....variable_kind import VariableKind
 
 
@@ -36,7 +36,7 @@ class RankBiserial(CorrelationMetric, method=CorrelationMethod.RANK_BISERIAL):
 
     def __post_init__(self) -> None:
         """Validate the options."""
-        ParameterValidator.require_members(Alternative, alternative=self.alternative)
+        ParameterValidator.require_instances(Alternative, alternative=self.alternative)
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
