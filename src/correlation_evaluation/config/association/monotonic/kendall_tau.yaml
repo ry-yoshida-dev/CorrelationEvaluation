@@ -1,0 +1,4 @@
+method: KendallTau
+parameters:
+  variant: b
+  alternative: two-sided

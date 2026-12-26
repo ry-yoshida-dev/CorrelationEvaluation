@@ -1,19 +1,21 @@
+"""Rank-biserial correlation of a binary x with a numeric or ordinal y."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import BoolArray, Float64Array
 from scipy import stats
 
-from ....hypothesis_outcome import HypothesisOutcome
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative
-from ....parameter_validator import ParameterValidator
+from ....options import Alternative, ParameterValidator
+from ....protocols import HypothesisOutcome
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class RankBiserial(CorrelationMetric):
+class RankBiserial(CorrelationMetric, method=CorrelationMethod.RANK_BISERIAL):
     """
     Rank-biserial correlation of a binary x with a numeric or ordinal y.
 
@@ -32,6 +34,7 @@ class RankBiserial(CorrelationMetric):
     x_kind: ClassVar[VariableKind] = VariableKind.BINARY
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override

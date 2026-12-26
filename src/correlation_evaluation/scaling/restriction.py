@@ -1,3 +1,5 @@
+"""Kinds of scaling that keep what a metric measures, and why others do not."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

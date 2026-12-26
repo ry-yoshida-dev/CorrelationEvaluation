@@ -1,3 +1,5 @@
+"""Way to combine two entropies into the normalizer of mutual information."""
+
 from enum import Enum
 from typing import Literal
 

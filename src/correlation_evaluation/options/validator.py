@@ -1,3 +1,5 @@
+"""Runtime checks that range comparisons cannot express."""
+
 from __future__ import annotations
 
 import math

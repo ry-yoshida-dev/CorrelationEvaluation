@@ -1,0 +1,4 @@
+method: DistanceCorrelation
+parameters:
+  is_squared: false
+  is_bias_corrected: false

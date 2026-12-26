@@ -1,12 +1,12 @@
+"""Result of the backing Pearson test, which also provides a confidence interval."""
+
 from typing import Protocol
 
 from .hypothesis_outcome import HypothesisOutcome
 
 
 class PearsonOutcome(HypothesisOutcome, Protocol):
-    """
-    Result of the backing Pearson test, which also provides a confidence interval.
-    """
+    """Result of the backing Pearson test, which also provides a confidence interval."""
 
     def confidence_interval(self, confidence_level: float, /) -> tuple[float, float]:
         """

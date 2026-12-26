@@ -1,3 +1,5 @@
+"""Measures of association."""
+
 from .arbitrary import (
     AdjustedMutualInformation,
     ChatterjeeXi,
@@ -39,6 +41,7 @@ from .monotonic import (
     BlomqvistBeta,
     GoodmanKruskalGamma,
     KendallTau,
+    KendallVariant,
     NormalScores,
     RankBiserial,
     SomersD,
@@ -64,6 +67,7 @@ __all__ = [
     "HilbertSchmidt",
     "HoeffdingD",
     "KendallTau",
+    "KendallVariant",
     "LaggedPearson",
     "Matthews",
     "MultiscaleGraph",

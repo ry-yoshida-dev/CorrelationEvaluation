@@ -1,0 +1,4 @@
+method: Pearson
+parameters:
+  alternative: two-sided
+  confidence_level: 0.95

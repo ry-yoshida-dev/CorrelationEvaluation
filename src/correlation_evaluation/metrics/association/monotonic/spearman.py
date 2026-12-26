@@ -1,3 +1,5 @@
+"""Spearman's rank correlation, the strength of a monotonic relationship."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -8,14 +10,14 @@ from scipy import stats
 
 from ....computation import ColumnCorrelation
 from ....matrix import CorrelationMatrix
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import Alternative
-from ....parameter_validator import ParameterValidator
+from ....options import Alternative, ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class Spearman(CorrelationMetric):
+class Spearman(CorrelationMetric, method=CorrelationMethod.SPEARMAN):
     """
     Spearman's rank correlation, the strength of a monotonic relationship.
 
@@ -28,6 +30,7 @@ class Spearman(CorrelationMetric):
     alternative: Alternative = Alternative.TWO_SIDED
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 
     @override

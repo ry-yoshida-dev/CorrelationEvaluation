@@ -1,3 +1,5 @@
+"""Outcome of evaluating a metric on one pair of variables."""
+
 from __future__ import annotations
 
 import math
@@ -6,7 +8,7 @@ from dataclasses import dataclass
 from scipy import stats
 
 from .confidence_interval import ConfidenceInterval
-from .hypothesis_outcome import HypothesisOutcome
+from .protocols import HypothesisOutcome
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,7 @@ class CorrelationResult:
     confidence_interval: ConfidenceInterval | None = None
 
     def __post_init__(self) -> None:
+        """Store undefined values as None and cap the p-value at 1."""
         if self.statistic is not None and math.isnan(self.statistic):
             object.__setattr__(self, "statistic", None)
         if self.statistic is None:

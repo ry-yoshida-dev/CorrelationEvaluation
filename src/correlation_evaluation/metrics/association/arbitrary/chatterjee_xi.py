@@ -1,3 +1,5 @@
+"""Chatterjee's xi, near 1 when y is a noiseless function of x."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,16 +7,18 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
+from ....options import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class ChatterjeeXi(CorrelationMetric):
+class ChatterjeeXi(CorrelationMetric, method=CorrelationMethod.CHATTERJEE_XI):
     """
-    Chatterjee's xi, near 1 when y is a noiseless function of x and near 0 under
-    independence.
+    Chatterjee's xi, near 1 when y is a noiseless function of x.
+
+    It is near 0 under independence.
 
     Ties in x are broken at random, as the estimator defines, so with ties the value
     depends on the seed but not on the order of the samples.
@@ -33,6 +37,7 @@ class ChatterjeeXi(CorrelationMetric):
     is_symmetric: ClassVar[bool] = False
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(is_y_continuous=self.is_y_continuous)
         ParameterValidator.require_seeds(random_state=self.random_state)
 

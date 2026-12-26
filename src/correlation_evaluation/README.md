@@ -2,23 +2,22 @@
 
 ## Overview
 
-Metrics of the relationship between two variables behind one API: the `CorrelationMetric` base class, the concrete metrics, and the values, options, and computations they share.
+Metrics of the relationship between two variables behind one API: the `CorrelationMetric` base class, the concrete metrics, the config that builds a metric from a YAML section, and the values, options, and computations they share.
 
 ## Components
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | Type aliases. |
-| [parameter_validator.py](./parameter_validator.py) | `ParameterValidator`, runtime checks of metric options. |
-| [options/](./options/README.md) | Enumerations that metrics take as options. |
-| [computation/](./computation/README.md) | Numerical building blocks of metrics. |
-| [confidence_interval.py](./confidence_interval.py) | `ConfidenceInterval`. |
-| [hypothesis_outcome.py](./hypothesis_outcome.py) | `HypothesisOutcome`, the result shape of backing significance tests. |
-| [pearson_outcome.py](./pearson_outcome.py) | `PearsonOutcome`, the result shape of the backing Pearson test. |
+| [metric.py](./metric.py) | `CorrelationMetric`, the abstract metric that handles validation and undefined cases. |
+| [method.py](./method.py) | `CorrelationMethod`, the enumeration of concrete metrics. |
+| [method_config.py](./method_config.py) | `CorrelationMethodConfig`, a method and its parameters as written in a config section. |
+| [variable_kind.py](./variable_kind.py) | `VariableKind`, the validation and encoding of each measurement scale. |
 | [result.py](./result.py) | `CorrelationResult`, the outcome for one pair of variables, also built from a test. |
 | [matrix.py](./matrix.py) | `CorrelationMatrix`, the outcomes for all pairs of columns. |
-| [variable_kind.py](./variable_kind.py) | `VariableKind`, the validation and encoding of each measurement scale. |
-| [contingency_table.py](./contingency_table.py) | `ContingencyTable`, joint counts of categorical variables. |
-| [scaling_restriction.py](./scaling_restriction.py) | `ScalingRestriction`, the kinds of scaling a metric accepts, and why. |
-| [metric.py](./metric.py) | `CorrelationMetric`, the abstract metric that handles validation and undefined cases. |
+| [confidence_interval.py](./confidence_interval.py) | `ConfidenceInterval`. |
 | [metrics/](./metrics/README.md) | Concrete metrics, grouped by what they measure. |
+| [config/](./config/README.md) | YAML presets of every metric, mirroring the groups of `metrics/`. |
+| [options/](./options/README.md) | Options that several metrics share, and their runtime validation. |
+| [scaling/](./scaling/README.md) | The scaling methods that metrics accept, and the restrictions they set. |
+| [computation/](./computation/README.md) | Numerical building blocks of metrics. |
+| [protocols/](./protocols/README.md) | Result shapes of the backing significance tests. |

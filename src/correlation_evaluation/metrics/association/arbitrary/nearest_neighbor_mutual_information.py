@@ -1,3 +1,5 @@
+"""Mutual information between continuous variables, by nearest neighbor estimation."""
+
 import math
 from dataclasses import dataclass
 from typing import ClassVar, override
@@ -6,13 +8,16 @@ import numpy as np
 from array_type import Float64Array, Int64Array
 from sklearn.feature_selection import mutual_info_regression
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
+from ....options import ParameterValidator
 from ....result import CorrelationResult
 
 
 @dataclass(frozen=True)
-class NearestNeighborMutualInformation(CorrelationMetric):
+class NearestNeighborMutualInformation(
+    CorrelationMetric, method=CorrelationMethod.NEAREST_NEIGHBOR_MUTUAL_INFORMATION
+):
     """
     Mutual information between continuous variables, by nearest neighbor estimation.
 
@@ -38,6 +43,7 @@ class NearestNeighborMutualInformation(CorrelationMetric):
     is_unit_bounded: ClassVar[bool] = False
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_booleans(
             is_correlation_scaled=self.is_correlation_scaled
         )

@@ -1,3 +1,5 @@
+"""Penalty of Cohen's kappa for a disagreement between two labels."""
+
 from enum import Enum
 from typing import Literal
 

@@ -1,6 +1,10 @@
+"""Metrics of the relationship between two variables behind one API."""
+
+from .computation import ContingencyTable
 from .confidence_interval import ConfidenceInterval
-from .contingency_table import ContingencyTable
 from .matrix import CorrelationMatrix
+from .method import CorrelationMethod
+from .method_config import CorrelationMethodConfig
 from .metric import CorrelationMetric
 from .metrics import (
     AdjustedMutualInformation,
@@ -21,7 +25,10 @@ from .metrics import (
     HilbertSchmidt,
     HoeffdingD,
     Intraclass,
+    IntraclassForm,
+    KappaWeighting,
     KendallTau,
+    KendallVariant,
     LaggedPearson,
     LinConcordance,
     Matthews,
@@ -48,13 +55,7 @@ from .metrics import (
     WeightedTau,
     Winsorized,
 )
-from .options import (
-    Alternative,
-    EntropyAverage,
-    IntraclassForm,
-    KappaWeighting,
-    KendallVariant,
-)
+from .options import Alternative, EntropyAverage
 from .result import CorrelationResult
 from .variable_kind import VariableKind
 
@@ -71,6 +72,8 @@ __all__ = [
     "ContingencyCoefficient",
     "ContingencyTable",
     "CorrelationMatrix",
+    "CorrelationMethod",
+    "CorrelationMethodConfig",
     "CorrelationMetric",
     "CorrelationRatio",
     "CorrelationResult",

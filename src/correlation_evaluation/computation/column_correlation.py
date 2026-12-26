@@ -1,3 +1,5 @@
+"""Pearson correlation of every pair of columns at once."""
+
 import numpy as np
 from array_type import BoolArray, Float64Array
 from scipy import stats
@@ -6,9 +8,7 @@ from ..options import Alternative
 
 
 class ColumnCorrelation:
-    """
-    Pearson correlation of every pair of columns at once.
-    """
+    """Pearson correlation of every pair of columns at once."""
 
     @staticmethod
     def statistics(columns: Float64Array) -> Float64Array:

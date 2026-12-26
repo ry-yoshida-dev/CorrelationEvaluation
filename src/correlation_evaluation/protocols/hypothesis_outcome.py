@@ -1,10 +1,10 @@
+"""Result of a backing significance test."""
+
 from typing import Protocol, SupportsFloat
 
 
 class HypothesisOutcome(Protocol):
-    """
-    Result of a backing significance test.
-    """
+    """Result of a backing significance test."""
 
     @property
     def statistic(self) -> SupportsFloat:

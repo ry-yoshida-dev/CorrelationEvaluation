@@ -1,3 +1,5 @@
+"""Joint counts of two categorical variables."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

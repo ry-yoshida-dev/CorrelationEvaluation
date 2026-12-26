@@ -1,3 +1,5 @@
+"""Tie handling of Kendall's tau."""
+
 from enum import Enum
 from typing import Literal
 

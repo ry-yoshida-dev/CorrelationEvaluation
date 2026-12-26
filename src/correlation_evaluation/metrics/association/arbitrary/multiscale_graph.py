@@ -1,17 +1,20 @@
+"""Multiscale graph correlation, a distance correlation over local neighborhoods."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import Float64Array
 from scipy import stats
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
+from ....options import ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class MultiscaleGraph(CorrelationMetric):
+class MultiscaleGraph(CorrelationMetric, method=CorrelationMethod.MULTISCALE_GRAPH):
     """
     Multiscale graph correlation, a distance correlation over local neighborhoods.
 
@@ -34,6 +37,7 @@ class MultiscaleGraph(CorrelationMetric):
     min_samples: ClassVar[int] = 6
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_integers(num_permutations=self.num_permutations)
         ParameterValidator.require_seeds(random_state=self.random_state)
         if self.num_permutations <= 0:

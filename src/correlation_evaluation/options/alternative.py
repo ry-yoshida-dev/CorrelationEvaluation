@@ -1,3 +1,5 @@
+"""Alternative hypothesis of a significance test."""
+
 from enum import Enum
 from typing import Literal
 

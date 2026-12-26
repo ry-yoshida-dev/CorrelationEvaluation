@@ -1,21 +1,26 @@
+"""Single-measure intraclass correlation of two raters."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 import numpy as np
 from array_type import Float64Array
 
-from ...metric import CorrelationMetric
-from ...options import IntraclassForm
-from ...parameter_validator import ParameterValidator
-from ...result import CorrelationResult
-from ...scaling_restriction import ScalingRestriction
+from ....method import CorrelationMethod
+from ....metric import CorrelationMetric
+from ....options import ParameterValidator
+from ....result import CorrelationResult
+from ....scaling import ScalingRestriction
+from .form import IntraclassForm
 
 
 @dataclass(frozen=True)
-class Intraclass(CorrelationMetric):
+class Intraclass(CorrelationMetric, method=CorrelationMethod.INTRACLASS):
     """
-    Single-measure intraclass correlation of two raters, computed from two-way
-    analysis of variance. x and y hold the ratings of the same subjects.
+    Single-measure intraclass correlation of two raters.
+
+    Computed from two-way analysis of variance. x and y hold the ratings of the
+    same subjects.
 
     Attributes
     ----------
@@ -31,6 +36,7 @@ class Intraclass(CorrelationMetric):
     )
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(IntraclassForm, form=self.form)
 
     @override

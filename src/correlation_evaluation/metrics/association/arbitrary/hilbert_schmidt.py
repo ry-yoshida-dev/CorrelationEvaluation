@@ -1,3 +1,5 @@
+"""Normalized Hilbert-Schmidt independence criterion with Gaussian kernels."""
+
 import math
 from dataclasses import dataclass
 from typing import ClassVar, override
@@ -6,14 +8,15 @@ import numpy as np
 from array_type import Float64Array
 
 from ....computation import PairwiseDistance
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....parameter_validator import ParameterValidator
+from ....options import ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class HilbertSchmidt(CorrelationMetric):
+class HilbertSchmidt(CorrelationMetric, method=CorrelationMethod.HILBERT_SCHMIDT):
     """
     Normalized Hilbert-Schmidt independence criterion with Gaussian kernels.
 
@@ -31,6 +34,7 @@ class HilbertSchmidt(CorrelationMetric):
     y_kind: ClassVar[VariableKind] = VariableKind.MULTIVARIATE
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         if self.bandwidth is None:
             return
         ParameterValidator.require_real_numbers(bandwidth=self.bandwidth)

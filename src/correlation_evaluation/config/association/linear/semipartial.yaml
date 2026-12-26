@@ -1,0 +1,3 @@
+method: Semipartial
+parameters:
+  is_rank_based: false

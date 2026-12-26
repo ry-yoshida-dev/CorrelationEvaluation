@@ -1,3 +1,5 @@
+"""Normalized mutual information corrected for chance, near 0 under independence."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,15 +7,17 @@ import numpy as np
 from array_type import Float64Array
 from sklearn.metrics import adjusted_mutual_info_score
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import EntropyAverage
-from ....parameter_validator import ParameterValidator
+from ....options import EntropyAverage, ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class AdjustedMutualInformation(CorrelationMetric):
+class AdjustedMutualInformation(
+    CorrelationMetric, method=CorrelationMethod.ADJUSTED_MUTUAL_INFORMATION
+):
     """
     Normalized mutual information corrected for chance, near 0 under independence.
 
@@ -30,6 +34,7 @@ class AdjustedMutualInformation(CorrelationMetric):
     is_unit_bounded: ClassVar[bool] = False
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(EntropyAverage, average=self.average)
 
     @override

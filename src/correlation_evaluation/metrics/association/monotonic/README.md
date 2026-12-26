@@ -9,7 +9,7 @@ Association that extends to a relationship that only rises or only falls, measur
 | Component | Data | Description |
 |-----------|------|-------------|
 | [spearman.py](./spearman.py) | number × number | `Spearman`, the Pearson correlation of ranks. |
-| [kendall_tau.py](./kendall_tau.py) | number × number | `KendallTau`, from concordant and discordant pairs. |
+| [kendall_tau/](./kendall_tau/README.md) | number × number | `KendallTau`, from concordant and discordant pairs. |
 | [weighted_tau.py](./weighted_tau.py) | number × number | `WeightedTau`, emphasizing top ranks. |
 | [somers_d.py](./somers_d.py) | number × number | `SomersD`, of y given x. |
 | [goodman_kruskal_gamma.py](./goodman_kruskal_gamma.py) | number × number | `GoodmanKruskalGamma`, ignoring ties. |

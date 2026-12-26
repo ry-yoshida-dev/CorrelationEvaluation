@@ -24,6 +24,7 @@ from correlation_evaluation import (
     Polyserial,
     RVCoefficient,
     Semipartial,
+    Spearman,
     Tetrachoric,
     Winsorized,
 )
@@ -115,7 +116,7 @@ def test_covariate_adjusted_partial_removes_a_confounder() -> None:
     y: NDArray[np.float64]
     z: NDArray[np.float64]
     x, y, z = covariate_sample()
-    statistic: float | None = Partial(z).evaluate(x, y).statistic
+    statistic: float | None = Partial(covariates=z).evaluate(x, y).statistic
     raw: float | None = Pearson().evaluate(x, y).statistic
     assert statistic is not None
     assert raw is not None
@@ -132,8 +133,8 @@ def test_covariate_adjusted_partial_matches_the_recursive_formula() -> None:
     r_xz: float = float(stats.pearsonr(x, z).statistic)
     r_yz: float = float(stats.pearsonr(y, z).statistic)
     expected: float = (r_xy - r_xz * r_yz) / math.sqrt((1 - r_xz**2) * (1 - r_yz**2))
-    assert Partial(z).evaluate(x, y).statistic == pytest.approx(expected)
-    assert Semipartial(z).evaluate(x, y).statistic == pytest.approx(
+    assert Partial(covariates=z).evaluate(x, y).statistic == pytest.approx(expected)
+    assert Semipartial(covariates=z).evaluate(x, y).statistic == pytest.approx(
         (r_xy - r_xz * r_yz) / math.sqrt(1 - r_yz**2)
     )
 
@@ -143,7 +144,7 @@ def test_covariate_adjusted_rank_based_partial_ignores_monotonic_transforms() ->
     y: NDArray[np.float64]
     z: NDArray[np.float64]
     x, y, z = covariate_sample()
-    ranked: Partial = Partial(z, is_rank_based=True)
+    ranked: Partial = Partial(covariates=z, is_rank_based=True)
     assert ranked.evaluate(np.exp(x), y).statistic == pytest.approx(
         ranked.evaluate(x, y).statistic
     )
@@ -152,17 +153,44 @@ def test_covariate_adjusted_rank_based_partial_ignores_monotonic_transforms() ->
 def test_covariate_adjusted_fully_explained_variable_is_undefined() -> None:
     z: NDArray[np.float64] = np.arange(10.0)
     y: list[int] = [1, 3, 2, 5, 4, 7, 6, 9, 8, 10]
-    assert Partial(z).evaluate(2 * z + 1, y).statistic is None
+    assert Partial(covariates=z).evaluate(2 * z + 1, y).statistic is None
+
+
+@pytest.mark.parametrize("is_rank_based", [False, True])
+def test_covariate_adjusted_without_covariates_is_the_plain_correlation(
+    is_rank_based: bool,
+) -> None:
+    rng: np.random.Generator = np.random.default_rng(3)
+    x: NDArray[np.float64] = rng.standard_normal(25)
+    y: NDArray[np.float64] = x + rng.standard_normal(25)
+    plain: CorrelationResult = (
+        Spearman().evaluate(x, y) if is_rank_based else Pearson().evaluate(x, y)
+    )
+    for metric in (
+        Partial(is_rank_based=is_rank_based),
+        Semipartial(is_rank_based=is_rank_based),
+    ):
+        result: CorrelationResult = metric.evaluate(x, y)
+        assert result.statistic == pytest.approx(plain.statistic)
+        assert result.p_value == pytest.approx(plain.p_value)
+
+
+def test_covariate_adjusted_with_covariates_attaches_them() -> None:
+    z: NDArray[np.float64] = np.arange(10.0) ** 2
+    metric: Partial = Partial(is_rank_based=True).with_covariates(z)
+    assert metric == Partial(is_rank_based=True, covariates=z)
+    with pytest.raises(ValueError, match="finite"):
+        _ = Partial().with_covariates([1.0, np.nan])
 
 
 def test_covariate_adjusted_misaligned_covariates_are_rejected() -> None:
     with pytest.raises(ValueError, match="one row per sample"):
-        _ = Partial(np.arange(3.0)).evaluate([1, 2, 3, 4], [1, 3, 2, 4])
+        _ = Partial(covariates=np.arange(3.0)).evaluate([1, 2, 3, 4], [1, 3, 2, 4])
 
 
 def test_covariate_adjusted_invalid_covariates_are_rejected_at_construction() -> None:
     with pytest.raises(ValueError, match="must be finite"):
-        _ = Partial(np.array([1.0, np.nan]))
+        _ = Partial(covariates=np.array([1.0, np.nan]))
 
 
 def test_covariate_adjusted_semipartial_p_value_tests_the_partial_correlation() -> None:
@@ -170,8 +198,8 @@ def test_covariate_adjusted_semipartial_p_value_tests_the_partial_correlation() 
     z: NDArray[np.float64] = rng.standard_normal(50)
     x: NDArray[np.float64] = 0.9 * z + 0.4 * rng.standard_normal(50)
     y: NDArray[np.float64] = z + x + rng.standard_normal(50)
-    semipartial = Semipartial(z).evaluate(x, y)
-    partial = Partial(z).evaluate(x, y)
+    semipartial = Semipartial(covariates=z).evaluate(x, y)
+    partial = Partial(covariates=z).evaluate(x, y)
     assert semipartial.statistic != pytest.approx(partial.statistic)
     assert semipartial.p_value == pytest.approx(partial.p_value)
 
@@ -184,7 +212,7 @@ def test_covariate_adjusted_semipartial_p_value_is_calibrated_under_the_null() -
         z: NDArray[np.float64] = rng.standard_normal(50)
         x: NDArray[np.float64] = 0.95 * z + 0.3 * rng.standard_normal(50)
         y: NDArray[np.float64] = z + rng.standard_normal(50)
-        p_value: float | None = Semipartial(z).evaluate(x, y).p_value
+        p_value: float | None = Semipartial(covariates=z).evaluate(x, y).p_value
         assert p_value is not None
         num_rejected += p_value < 0.05
     assert 0.03 < num_rejected / num_repetitions < 0.07
@@ -193,7 +221,7 @@ def test_covariate_adjusted_semipartial_p_value_is_calibrated_under_the_null() -
 def test_covariate_adjusted_semipartial_of_explained_x_has_no_p_value() -> None:
     rng: np.random.Generator = np.random.default_rng(0)
     z: NDArray[np.float64] = rng.standard_normal(20)
-    result = Semipartial(z).evaluate(2 * z + 1, rng.standard_normal(20))
+    result = Semipartial(covariates=z).evaluate(2 * z + 1, rng.standard_normal(20))
     assert result.statistic == pytest.approx(0.0, abs=1e-9)
     assert result.p_value is None
 
@@ -208,9 +236,9 @@ def test_covariate_adjusted_collinear_covariates_count_once() -> None:
     z: NDArray[np.float64] = rng.standard_normal(30)
     x: NDArray[np.float64] = z + rng.standard_normal(30)
     y: NDArray[np.float64] = z + rng.standard_normal(30)
-    expected: CorrelationResult = Partial(z).evaluate(x, y)
+    expected: CorrelationResult = Partial(covariates=z).evaluate(x, y)
     for covariates in (np.column_stack([z, z]), np.column_stack([z, np.ones(30)])):
-        result: CorrelationResult = Partial(covariates).evaluate(x, y)
+        result: CorrelationResult = Partial(covariates=covariates).evaluate(x, y)
         assert result.statistic == pytest.approx(expected.statistic)
         assert result.p_value == pytest.approx(expected.p_value)
 
@@ -219,7 +247,7 @@ def test_covariate_adjusted_collinear_covariates_count_once() -> None:
 def test_covariate_adjusted_is_undefined_without_degrees_of_freedom(
     metric_type: type[Partial] | type[Semipartial],
 ) -> None:
-    metric: Partial | Semipartial = metric_type(np.array([1.0, 3.0, 2.0]))
+    metric: Partial | Semipartial = metric_type(covariates=np.array([1.0, 3.0, 2.0]))
     assert metric.evaluate([1, 2, 4], [3, 1, 5]).statistic is None
 
 
@@ -230,7 +258,7 @@ def test_covariate_adjusted_misaligned_covariates_are_rejected_for_undefined_inp
     x: list[int], y: list[int]
 ) -> None:
     with pytest.raises(ValueError, match="one row per sample"):
-        _ = Partial(np.arange(4.0)).evaluate(x, y)
+        _ = Partial(covariates=np.arange(4.0)).evaluate(x, y)
 
 
 def test_pearson_perfect_correlation_of_three_samples_has_a_quiet_interval() -> None:

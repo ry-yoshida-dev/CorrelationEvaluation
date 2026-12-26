@@ -1,3 +1,5 @@
+"""Study design of an intraclass correlation, in Shrout and Fleiss's terms."""
+
 from enum import Enum
 
 

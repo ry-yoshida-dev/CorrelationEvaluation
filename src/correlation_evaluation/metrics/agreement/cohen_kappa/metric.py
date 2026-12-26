@@ -1,3 +1,5 @@
+"""Cohen's kappa, the agreement of two raters corrected for chance."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,15 +7,16 @@ import numpy as np
 from array_type import Float64Array
 from sklearn.metrics import cohen_kappa_score
 
-from ...metric import CorrelationMetric
-from ...options import KappaWeighting
-from ...parameter_validator import ParameterValidator
-from ...result import CorrelationResult
-from ...variable_kind import VariableKind
+from ....method import CorrelationMethod
+from ....metric import CorrelationMetric
+from ....options import ParameterValidator
+from ....result import CorrelationResult
+from ....variable_kind import VariableKind
+from .weighting import KappaWeighting
 
 
 @dataclass(frozen=True)
-class CohenKappa(CorrelationMetric):
+class CohenKappa(CorrelationMetric, method=CorrelationMethod.COHEN_KAPPA):
     """
     Cohen's kappa, the agreement of two raters corrected for chance.
 
@@ -33,6 +36,7 @@ class CohenKappa(CorrelationMetric):
     is_label_set_shared: ClassVar[bool] = True
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(KappaWeighting, weighting=self.weighting)
 
     @override

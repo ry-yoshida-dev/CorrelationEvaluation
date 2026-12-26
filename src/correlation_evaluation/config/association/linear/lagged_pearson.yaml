@@ -1,0 +1,4 @@
+method: LaggedPearson
+parameters:
+  lag: 1
+  alternative: two-sided

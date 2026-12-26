@@ -1,16 +1,21 @@
+"""Goodman and Kruskal's tau of y given x."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
 from array_type import Float64Array, Int64Array
 
-from ....contingency_table import ContingencyTable
+from ....computation import ContingencyTable
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class GoodmanKruskalTau(CorrelationMetric):
+class GoodmanKruskalTau(
+    CorrelationMetric, method=CorrelationMethod.GOODMAN_KRUSKAL_TAU
+):
     """
     Goodman and Kruskal's tau of y given x.
 

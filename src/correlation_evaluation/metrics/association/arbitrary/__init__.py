@@ -1,3 +1,5 @@
+"""Association of arbitrary form, beyond monotonic relationships."""
+
 from .adjusted_mutual_information import AdjustedMutualInformation
 from .chatterjee_xi import ChatterjeeXi
 from .contingency_coefficient import ContingencyCoefficient

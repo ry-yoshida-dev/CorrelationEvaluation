@@ -1,0 +1,3 @@
+method: Spearman
+parameters:
+  alternative: two-sided

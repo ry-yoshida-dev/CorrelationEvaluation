@@ -1,3 +1,5 @@
+"""Measurement scale a metric expects of a variable."""
+
 from enum import Enum
 
 import numpy as np

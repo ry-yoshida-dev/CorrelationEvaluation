@@ -37,5 +37,6 @@ jobs:
           --with scikit-learn==1.8.*
           --with scipy==1.15.*
           --with pytest
+          --with "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f"
           --with-editable .
           pytest

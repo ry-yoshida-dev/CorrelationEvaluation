@@ -1,0 +1,3 @@
+method: Partial
+parameters:
+  is_rank_based: false

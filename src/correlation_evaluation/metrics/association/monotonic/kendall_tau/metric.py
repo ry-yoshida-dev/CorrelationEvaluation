@@ -1,17 +1,20 @@
+"""Kendall's rank correlation, based on concordant and discordant pairs."""
+
 from dataclasses import dataclass
 from typing import override
 
 from array_type import Float64Array
 from scipy import stats
 
-from ....metric import CorrelationMetric
-from ....options import Alternative, KendallVariant
-from ....parameter_validator import ParameterValidator
-from ....result import CorrelationResult
+from .....method import CorrelationMethod
+from .....metric import CorrelationMetric
+from .....options import Alternative, ParameterValidator
+from .....result import CorrelationResult
+from .variant import KendallVariant
 
 
 @dataclass(frozen=True)
-class KendallTau(CorrelationMetric):
+class KendallTau(CorrelationMetric, method=CorrelationMethod.KENDALL_TAU):
     """
     Kendall's rank correlation, based on concordant and discordant pairs.
 
@@ -27,6 +30,7 @@ class KendallTau(CorrelationMetric):
     alternative: Alternative = Alternative.TWO_SIDED
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(KendallVariant, variant=self.variant)
         ParameterValidator.require_members(Alternative, alternative=self.alternative)
 

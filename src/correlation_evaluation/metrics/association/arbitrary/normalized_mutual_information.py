@@ -1,3 +1,5 @@
+"""Mutual information divided by an average entropy, ranging from 0 to 1."""
+
 from dataclasses import dataclass
 from typing import ClassVar, override
 
@@ -5,15 +7,17 @@ import numpy as np
 from array_type import Float64Array
 from sklearn.metrics import normalized_mutual_info_score
 
+from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
-from ....options import EntropyAverage
-from ....parameter_validator import ParameterValidator
+from ....options import EntropyAverage, ParameterValidator
 from ....result import CorrelationResult
 from ....variable_kind import VariableKind
 
 
 @dataclass(frozen=True)
-class NormalizedMutualInformation(CorrelationMetric):
+class NormalizedMutualInformation(
+    CorrelationMetric, method=CorrelationMethod.NORMALIZED_MUTUAL_INFORMATION
+):
     """
     Mutual information divided by an average entropy, ranging from 0 to 1.
 
@@ -29,6 +33,7 @@ class NormalizedMutualInformation(CorrelationMetric):
     y_kind: ClassVar[VariableKind] = VariableKind.CATEGORICAL
 
     def __post_init__(self) -> None:
+        """Validate the options."""
         ParameterValidator.require_members(EntropyAverage, average=self.average)
 
     @override

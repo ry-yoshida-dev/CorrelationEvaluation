@@ -1,6 +1,10 @@
+"""Concrete metrics, divided by what they measure the distance from."""
+
 from .agreement import (
     CohenKappa,
     Intraclass,
+    IntraclassForm,
+    KappaWeighting,
     LinConcordance,
 )
 from .association import (
@@ -21,6 +25,7 @@ from .association import (
     HilbertSchmidt,
     HoeffdingD,
     KendallTau,
+    KendallVariant,
     LaggedPearson,
     Matthews,
     MultiscaleGraph,
@@ -66,7 +71,10 @@ __all__ = [
     "HilbertSchmidt",
     "HoeffdingD",
     "Intraclass",
+    "IntraclassForm",
+    "KappaWeighting",
     "KendallTau",
+    "KendallVariant",
     "LaggedPearson",
     "LinConcordance",
     "Matthews",
