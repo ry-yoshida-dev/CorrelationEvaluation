@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T14:15:38.40858Z"
+exclude-newer = "2026-12-20T23:47:53.376543Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -150,7 +150,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "data-scaler", specifier = ">=0.1.1", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
+    { name = "data-scaler", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "dataclass-initializer", specifier = ">=0.2.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "parameter-validator", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
@@ -170,7 +170,7 @@ dev = [
 
 [[package]]
 name = "data-scaler"
-version = "0.1.1"
+version = "0.2.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
@@ -179,9 +179,9 @@ dependencies = [
     { name = "parameter-validator" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1.tar.gz", hash = "sha256:efe91d1c5d5699a4602a76667eda220af552090f94b5ae0a1797908ee713eee0" }
+sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.2.0/data_scaler-0.2.0.tar.gz", hash = "sha256:0ce7fa52201f94d2c036a111e92ca41412349716325ec04d852c6b896980e0e7" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1-py3-none-any.whl", hash = "sha256:94e90898732a69b8a110615c5b73df70c1a5bba21446d8a7dd8a1cca925cc531" },
+    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.2.0/data_scaler-0.2.0-py3-none-any.whl", hash = "sha256:a28df440f616e942310174c26dbba0216fc18a9a1bedfdef00c9512759a99575" },
 ]
 
 [[package]]
@@ -198,15 +198,15 @@ wheels = [
 
 [[package]]
 name = "dictconfig-handler"
-version = "0.2.0"
+version = "0.3.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "dataclass-initializer" },
     { name = "omegaconf" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.2.0/dictconfig_handler-0.2.0.tar.gz", hash = "sha256:ff18d15787ba7e2ff50c589c34ce6d3ba5b1d01f977ffe95224c1fa95318f376" }
+sdist = { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.3.0/dictconfig_handler-0.3.0.tar.gz", hash = "sha256:018ffc64389a24227628cfa4d2f024547a29c8c2883cf9ee1a9555c9cf748455" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.2.0/dictconfig_handler-0.2.0-py3-none-any.whl", hash = "sha256:b0e8d6b530bf68621a8d4c0d0ef407c0329dfe4e8e277cca29e38715f236418c" },
+    { url = "https://github.com/ry-yoshida-dev/DictConfigHandler/releases/download/v0.3.0/dictconfig_handler-0.3.0-py3-none-any.whl", hash = "sha256:4cc0211afc3d991b37820dc59b4f5b8b8fa91cedebe3dd36312e158c0d2c478d" },
 ]
 
 [[package]]

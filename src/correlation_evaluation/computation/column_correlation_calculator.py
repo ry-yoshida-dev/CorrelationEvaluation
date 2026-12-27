@@ -7,7 +7,7 @@ from scipy import stats
 from ..alternative import Alternative
 
 
-class ColumnCorrelation:
+class ColumnCorrelationCalculator:
     """Pearson correlation of every pair of columns at once."""
 
     @staticmethod
