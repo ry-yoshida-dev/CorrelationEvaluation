@@ -170,7 +170,7 @@ dev = [
 
 [[package]]
 name = "data-scaler"
-version = "0.1.1"
+version = "0.2.0"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "array-type" },
@@ -179,9 +179,9 @@ dependencies = [
     { name = "parameter-validator" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1.tar.gz", hash = "sha256:efe91d1c5d5699a4602a76667eda220af552090f94b5ae0a1797908ee713eee0" }
+sdist = { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.2.0/data_scaler-0.2.0.tar.gz", hash = "sha256:0ce7fa52201f94d2c036a111e92ca41412349716325ec04d852c6b896980e0e7" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.1.1/data_scaler-0.1.1-py3-none-any.whl", hash = "sha256:94e90898732a69b8a110615c5b73df70c1a5bba21446d8a7dd8a1cca925cc531" },
+    { url = "https://github.com/ry-yoshida-dev/DataScaler/releases/download/v0.2.0/data_scaler-0.2.0-py3-none-any.whl", hash = "sha256:a28df440f616e942310174c26dbba0216fc18a9a1bedfdef00c9512759a99575" },
 ]
 
 [[package]]
