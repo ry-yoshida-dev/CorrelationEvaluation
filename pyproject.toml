@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "correlation-evaluation"
-version = "0.1.2"
+version = "0.2.0"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
@@ -22,7 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "array-type>=0.1.0",
-    "data-scaler>=0.1.1",
+    "data-scaler>=0.2.0",
     "dataclass-initializer>=0.2.0",
     "numpy>=2.2",
     "parameter-validator>=0.1.0",

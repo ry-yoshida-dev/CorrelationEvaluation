@@ -10,7 +10,7 @@ from parameter_validator import ParameterValidator
 from scipy import stats
 
 from ....alternative import Alternative
-from ....computation import ColumnCorrelation
+from ....computation import ColumnCorrelationCalculator
 from ....matrix import CorrelationMatrix
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
@@ -47,12 +47,12 @@ class Spearman(CorrelationMetric, method=CorrelationMethod.SPEARMAN):
         num_samples: int = np.size(columns, axis=0)
         if num_samples < self.min_samples:
             return super()._evaluate_columns(columns, encoded)
-        statistics: Float64Array = ColumnCorrelation.statistics(
+        statistics: Float64Array = ColumnCorrelationCalculator.statistics(
             stats.rankdata(np.column_stack(encoded), axis=0)
         )
         return CorrelationMatrix(
             statistics=statistics,
-            p_values=ColumnCorrelation.p_values(
+            p_values=ColumnCorrelationCalculator.p_values(
                 statistics, num_samples, self.alternative
             ),
         )

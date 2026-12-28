@@ -7,7 +7,7 @@ from typing import ClassVar, override
 from array_type import Float64Array
 from parameter_validator import ParameterValidator
 
-from ....computation import PairwiseDistance
+from ....computation import PairwiseMatrixOperations
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
@@ -51,14 +51,14 @@ class DistanceCorrelation(
 
     @override
     def _compute(self, x: Float64Array, y: Float64Array) -> CorrelationResult:
-        distances_x: Float64Array = PairwiseDistance.euclidean(x)
-        distances_y: Float64Array = PairwiseDistance.euclidean(y)
+        distances_x: Float64Array = PairwiseMatrixOperations.euclidean(x)
+        distances_y: Float64Array = PairwiseMatrixOperations.euclidean(y)
         if self.is_bias_corrected:
-            centered_x: Float64Array = PairwiseDistance.u_center(distances_x)
-            centered_y: Float64Array = PairwiseDistance.u_center(distances_y)
+            centered_x: Float64Array = PairwiseMatrixOperations.u_center(distances_x)
+            centered_y: Float64Array = PairwiseMatrixOperations.u_center(distances_y)
         else:
-            centered_x = PairwiseDistance.double_center(distances_x)
-            centered_y = PairwiseDistance.double_center(distances_y)
+            centered_x = PairwiseMatrixOperations.double_center(distances_x)
+            centered_y = PairwiseMatrixOperations.double_center(distances_y)
         denominator: float = math.sqrt(
             float((centered_x**2).sum()) * float((centered_y**2).sum())
         )

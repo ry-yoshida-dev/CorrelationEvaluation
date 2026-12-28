@@ -8,7 +8,7 @@ import numpy as np
 from array_type import Float64Array
 from parameter_validator import ParameterValidator
 
-from ....computation import PairwiseDistance
+from ....computation import PairwiseMatrixOperations
 from ....method import CorrelationMethod
 from ....metric import CorrelationMetric
 from ....result import CorrelationResult
@@ -64,7 +64,7 @@ class HilbertSchmidt(CorrelationMetric, method=CorrelationMethod.HILBERT_SCHMIDT
         )
 
     def _centered_kernel(self, values: Float64Array) -> Float64Array:
-        distances: Float64Array = PairwiseDistance.euclidean(values)
+        distances: Float64Array = PairwiseMatrixOperations.euclidean(values)
         bandwidth: float = (
             float(np.median(distances[distances > 0]))
             if self.bandwidth is None
@@ -72,6 +72,6 @@ class HilbertSchmidt(CorrelationMetric, method=CorrelationMethod.HILBERT_SCHMIDT
         )
         # Distances far beyond the bandwidth have a kernel value of 0 in the limit.
         with np.errstate(over="ignore"):
-            return PairwiseDistance.double_center(
+            return PairwiseMatrixOperations.double_center(
                 np.exp(-0.5 * (distances / bandwidth) ** 2)
             )
