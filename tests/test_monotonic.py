@@ -167,3 +167,19 @@ def test_rank_biserial_hand_computed_value() -> None:
     # Pairs (upper, lower): 3>1, 3>2, 1=1 tied, 1<2, so (2 - 1) / 4.
     result = RankBiserial().evaluate([0, 0, 1, 1], [1, 2, 3, 1])
     assert result.statistic == pytest.approx(0.25)
+
+
+def test_pair_counting_metrics_gamma_hand_computed_value() -> None:
+    # Three concordant pairs, one discordant, one tied on x and one on y.
+    result = GoodmanKruskalGamma().evaluate([1, 1, 2, 3], [2, 1, 1, 3])
+    assert result.statistic == pytest.approx((3 - 1) / 4)
+
+
+def test_pair_counting_metrics_matrix_keeps_the_p_values() -> None:
+    columns: NDArray[np.int64] = np.column_stack([X, Y])
+    p_values: NDArray[np.float64] = KendallTau().evaluate_matrix(columns).p_values
+    expected: float | None = KendallTau().evaluate(X, Y).p_value
+    assert p_values[0, 1] == pytest.approx(expected)
+    assert p_values[1, 0] == pytest.approx(expected)
+    # Gamma has no test of its own.
+    assert np.all(np.isnan(GoodmanKruskalGamma().evaluate_matrix(columns).p_values))

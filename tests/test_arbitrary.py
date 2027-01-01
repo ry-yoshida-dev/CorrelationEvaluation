@@ -389,3 +389,48 @@ def test_goodman_kruskal_perfect_prediction_is_one() -> None:
     y: list[int] = [0, 0, 1, 1, 1, 1]
     assert GoodmanKruskalLambda().evaluate(x, y).statistic == pytest.approx(1.0)
     assert GoodmanKruskalTau().evaluate(x, y).statistic == pytest.approx(1.0)
+
+
+def test_chi_square_associations_bias_correction_hand_computed_value() -> None:
+    # phi^2 = 1/3 - 1/19, and both dimensions shrink from 2 to 2 - 1/19.
+    result = CramersV(is_bias_corrected=True).evaluate(X, Y)
+    assert result.statistic == pytest.approx(math.sqrt((1 / 3 - 1 / 19) / (1 - 1 / 19)))
+    assert result.p_value == pytest.approx(float(stats.chi2.sf(CHI_SQUARE, 1)))
+
+
+def test_information_metrics_mutual_information_exceeds_one_for_many_labels() -> None:
+    x: list[int] = [0, 1, 2, 3]
+    assert MutualInformation().evaluate(x, x).statistic == pytest.approx(math.log(4))
+
+
+@pytest.mark.parametrize(
+    ("average", "expected"),
+    [
+        # x has an entropy of ln 4, y of ln 2, and they share ln 2.
+        (EntropyAverage.ARITHMETIC, 2 / 3),
+        (EntropyAverage.GEOMETRIC, 1 / math.sqrt(2)),
+        (EntropyAverage.MIN, 1.0),
+        (EntropyAverage.MAX, 0.5),
+    ],
+)
+def test_information_metrics_every_average_normalizes_mutual_information(
+    average: EntropyAverage, expected: float
+) -> None:
+    x: list[int] = [0, 1, 2, 3, 0, 1, 2, 3]
+    y: list[int] = [0, 0, 1, 1, 0, 0, 1, 1]
+    metric = NormalizedMutualInformation(average=average)
+    assert metric.evaluate(x, y).statistic == pytest.approx(expected)
+
+
+def test_counts_of_neighbors_and_permutations_must_be_positive() -> None:
+    with pytest.raises(ValueError, match="num_neighbors"):
+        _ = NearestNeighborMutualInformation(num_neighbors=0)
+    with pytest.raises(ValueError, match="num_permutations"):
+        _ = MultiscaleGraph(num_permutations=0)
+    assert NearestNeighborMutualInformation(num_neighbors=1).num_neighbors == 1
+    assert MultiscaleGraph(num_permutations=1).num_permutations == 1
+
+
+def test_labels_must_be_one_dimensional() -> None:
+    with pytest.raises(ValueError, match="x must be 1-D"):
+        _ = CramersV().evaluate([[0, 1], [1, 0]], [0, 1])
