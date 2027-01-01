@@ -256,6 +256,24 @@ def test_correlation_ratio_matches_one_way_analysis_of_variance() -> None:
     )
 
 
+def test_correlation_ratio_with_one_degree_of_freedom() -> None:
+    # Between 6 and within 2 give F = 3; F(1, 1) is a squared Cauchy variable, so that
+    # p = 1 - 2 * atan(sqrt(3)) / pi = 1 / 3.
+    result = CorrelationRatio().evaluate([0, 0, 1], [1, 3, 5])
+    assert result.statistic == pytest.approx(math.sqrt(6 / 8))
+    assert result.p_value == pytest.approx(1 / 3)
+
+
+def test_bias_corrected_cramers_v_of_a_table_with_fewer_columns() -> None:
+    # Counts [[10, 0], [0, 10], [5, 5]]: chi-square 20, so the corrected squared phi is
+    # 20 / 30 - 2 / 29 = 52 / 87, over the corrected column count less one, 28 / 29.
+    x = [0] * 10 + [1] * 10 + [2] * 10
+    y = [0] * 10 + [1] * 10 + [0, 1] * 5
+    metric = CramersV(is_bias_corrected=True)
+    assert metric.evaluate(x, y).statistic == pytest.approx(math.sqrt(13 / 21))
+    assert metric.evaluate(y, x).statistic == pytest.approx(math.sqrt(13 / 21))
+
+
 def test_correlation_ratio_one_sample_per_group_has_no_test() -> None:
     result = CorrelationRatio().evaluate([0, 1, 2], [1, 2, 4])
     assert result.statistic == pytest.approx(1.0)

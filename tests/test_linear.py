@@ -112,6 +112,14 @@ def covariate_sample() -> tuple[
     )
 
 
+def test_partial_without_covariates_works_from_three_samples() -> None:
+    # r = 1 / 2 gives t = 1 / sqrt(3) with one degree of freedom, where t is Cauchy.
+    result = Partial().evaluate([0, 1, 2], [0, 2, 1])
+    assert result.statistic == pytest.approx(0.5)
+    assert result.p_value == pytest.approx(2 / 3)
+    assert Partial().evaluate([0, 1], [0, 2]).statistic is None
+
+
 def test_covariate_adjusted_partial_removes_a_confounder() -> None:
     x: NDArray[np.float64]
     y: NDArray[np.float64]
