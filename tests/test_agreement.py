@@ -108,3 +108,36 @@ def test_lin_concordance_tiny_values_keep_their_value() -> None:
 def test_lin_concordance_of_incomparable_scales_is_zero() -> None:
     values: NDArray[np.float64] = np.array([1.0, 2.0, 3.0]) * 1e200
     assert LinConcordance().evaluate(values, [0, 1, 2]).statistic == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize(
+    ("weighting", "observed", "by_chance"),
+    [
+        # Of six pairs of ratings, two differ by one level and one by two. Of all 36
+        # combinations of a rating of x with one of y, 16 differ by one and 8 by two.
+        (KappaWeighting.UNWEIGHTED, 3 / 6, 24 / 36),
+        (KappaWeighting.LINEAR, (2 + 2) / 6, (16 + 2 * 8) / 36),
+        (KappaWeighting.QUADRATIC, (2 + 4) / 6, (16 + 4 * 8) / 36),
+    ],
+)
+def test_cohen_kappa_every_weighting_hand_computed_value(
+    weighting: KappaWeighting, observed: float, by_chance: float
+) -> None:
+    result = CohenKappa(weighting=weighting).evaluate(
+        [0, 0, 1, 1, 2, 2], [0, 1, 1, 2, 2, 0]
+    )
+    assert result.statistic == pytest.approx(1 - observed / by_chance)
+
+
+@pytest.mark.parametrize(
+    ("form", "expected"),
+    [
+        # Mean squares: subjects 2, within 1/2, raters 3/2, error 0.
+        (IntraclassForm.ONE_WAY_RANDOM, (2 - 1 / 2) / (2 + 1 / 2)),
+        (IntraclassForm.TWO_WAY_RANDOM, 2 / (2 + 2 * (3 / 2) / 3)),
+        (IntraclassForm.TWO_WAY_MIXED, 1.0),
+    ],
+)
+def test_intraclass_hand_computed_value(form: IntraclassForm, expected: float) -> None:
+    result = Intraclass(form=form).evaluate([1, 2, 3], [2, 3, 4])
+    assert result.statistic == pytest.approx(expected)

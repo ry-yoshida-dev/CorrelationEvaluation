@@ -2,6 +2,7 @@ import math
 
 import numpy as np
 import pytest
+from data_scaler import FeatureScaling
 from numpy.typing import NDArray
 from scipy import stats
 
@@ -109,6 +110,14 @@ def covariate_sample() -> tuple[
         z + 0.1 * rng.standard_normal(200),
         z,
     )
+
+
+def test_partial_without_covariates_works_from_three_samples() -> None:
+    # r = 1 / 2 gives t = 1 / sqrt(3) with one degree of freedom, where t is Cauchy.
+    result = Partial().evaluate([0, 1, 2], [0, 2, 1])
+    assert result.statistic == pytest.approx(0.5)
+    assert result.p_value == pytest.approx(2 / 3)
+    assert Partial().evaluate([0, 1], [0, 2]).statistic is None
 
 
 def test_covariate_adjusted_partial_removes_a_confounder() -> None:
@@ -526,3 +535,57 @@ def test_matthews_labels_are_matched_across_variables() -> None:
     partial = Matthews().evaluate(["a", "b", "c", "c"], ["b", "b", "c", "c"])
     assert partial.statistic is not None
     assert partial.statistic < 1
+
+
+def test_percentage_bend_hand_computed_value() -> None:
+    # Medians 3 and bend widths 2 leave nothing beyond the bend, so the deviations stay whole.
+    result = PercentageBend(bend=0.2).evaluate([1, 2, 3, 4, 5], [1, 3, 2, 5, 4])
+    assert result.statistic == pytest.approx(0.8)
+
+
+def test_percentage_bend_of_mostly_equal_values_is_undefined() -> None:
+    metric: PercentageBend = PercentageBend()
+    assert metric.evaluate([1, 1, 1, 1, 9], [1, 2, 3, 4, 5]).statistic is None
+    assert metric.evaluate([1, 2, 3, 4, 5], [1, 1, 1, 1, 9]).statistic is None
+
+
+def test_percentage_bend_width_of_one_is_defined() -> None:
+    values: list[int] = [0, 0, 1, 2, 2]
+    assert PercentageBend().evaluate(values, values).statistic == pytest.approx(1.0)
+
+
+def test_winsorized_of_values_equal_after_replacement_is_undefined() -> None:
+    metric: Winsorized = Winsorized(limit=0.2)
+    assert metric.evaluate([1, 2, 2, 2, 9], [1, 2, 3, 4, 5]).statistic is None
+    assert metric.evaluate([1, 2, 3, 4, 5], [1, 2, 2, 2, 9]).statistic is None
+
+
+@pytest.mark.parametrize("lag", [0, 1, -1])
+def test_lagged_pearson_one_sided_p_values_are_complementary(lag: int) -> None:
+    x: list[int] = [1, 2, 3, 4, 5, 7]
+    y: list[int] = [1, 3, 2, 5, 4, 1]
+    less: float | None = (
+        LaggedPearson(lag=lag, alternative=Alternative.LESS).evaluate(x, y).p_value
+    )
+    greater: float | None = (
+        LaggedPearson(lag=lag, alternative=Alternative.GREATER).evaluate(x, y).p_value
+    )
+    assert less is not None
+    assert greater is not None
+    assert less + greater == pytest.approx(1.0)
+
+
+def test_pearson_matrix_one_sided_p_values_match_pairwise_evaluation() -> None:
+    X: NDArray[np.float64] = np.random.default_rng(0).standard_normal((12, 2))
+    for alternative in Alternative:
+        metric: Pearson = Pearson(alternative=alternative)
+        assert metric.evaluate_matrix(X).p_values[0, 1] == pytest.approx(
+            metric.evaluate(X[:, 0], X[:, 1]).p_value
+        )
+
+
+def test_covariate_adjusted_without_covariates_can_be_scaled() -> None:
+    x: list[int] = [1, 2, 3, 4, 5]
+    y: list[int] = [1, 3, 2, 5, 4]
+    result = Partial().evaluate_with_scaling(x, y, FeatureScaling.STANDARD)
+    assert result.statistic == pytest.approx(0.8)

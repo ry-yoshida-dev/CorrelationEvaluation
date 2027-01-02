@@ -338,6 +338,9 @@ def test_value_comparison_of_covariate_adjusted_metrics() -> None:
     assert first != ce.Semipartial(covariates=np.arange(5.0))
     assert first != ce.Partial()
     assert ce.Partial() == ce.Partial()
+    assert hash(ce.Partial()) == hash(ce.Partial())
+    assert ce.Partial() != ce.Partial(is_rank_based=True)
+    assert ce.Partial() != ce.Pearson()
 
 
 def test_t_test_of_another_correlation() -> None:

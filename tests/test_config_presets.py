@@ -116,3 +116,19 @@ def test_a_method_registers_one_metric() -> None:
 
         class Duplicate(CorrelationMetric, ABC, method=CorrelationMethod.PEARSON):  # pyright: ignore[reportUnusedClass]
             pass
+
+
+def test_configs_are_equal_when_they_build_equal_metrics() -> None:
+    default: CorrelationMethodConfig = CorrelationMethodConfig(
+        CorrelationMethod.WINSORIZED
+    )
+    written_out: CorrelationMethodConfig = CorrelationMethodConfig(
+        CorrelationMethod.WINSORIZED, {"limit": 0.2}
+    )
+    assert default == written_out
+    assert hash(default) == hash(written_out)
+    assert default != CorrelationMethodConfig(
+        CorrelationMethod.WINSORIZED, {"limit": 0.1}
+    )
+    assert default != CorrelationMethodConfig(CorrelationMethod.PEARSON)
+    assert default != "winsorized"
